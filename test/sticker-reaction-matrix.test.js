@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDecipheriv, createHash, createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import Long from 'long';
 import protobuf from 'protobufjs';
 import { proto } from '../WAProto/index.js';
@@ -66,7 +67,7 @@ async function decryptSticker(ciphertext, info) {
 }
 
 test('128 seeded type-11 candidates match independent protobuf reflection and preserve parent/media fields', async () => {
-  const root = await protobuf.load(new URL('../WAProto/WAProto.proto', import.meta.url).pathname);
+  const root = await protobuf.load(fileURLToPath(new URL('../WAProto/WAProto.proto', import.meta.url)));
   const reflected = root.lookupType('proto.Message');
   const rand = seeded(0x4269627a);
   for (let index = 0; index < 128; index++) {
