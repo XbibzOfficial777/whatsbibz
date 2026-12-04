@@ -23,6 +23,9 @@
 
 ---
 
+
+**2.1.2 版本指南。**请参阅[快速开始](docs/zh/guide/getting-started.md)、[机器人工具和示例](docs/zh/guide/bot-toolkit.md)、[MP3 通话](docs/zh/guide/voip.md)及[可复制的 AI 智能体提示词](docs/zh/guide/ai-prompts.md)。npm 2.1.1 不包含新增 API；2.1.2 在 npm 可用后使用该版本，或使用对应本地工作区。
+
 ## 目录
 
 - [为什么选择 WhatsBibz](#为什么选择-whatsbibz)
@@ -82,7 +85,7 @@ WhatsBibz 基于 [Baileys](https://github.com/WhiskeySockets/Baileys) v7，并�
 
 ```bash
 # 从应用目录安装（使用已修补的 Node）：
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 
 # 或安装本地 checkout 以供开发：
 npm install /absolute/path/to/whatsbibz
@@ -124,6 +127,10 @@ client.on('ready', (sock) => {
 可运行示例见 [`example/ping-bot.js`](example/ping-bot.js)。要复用已保存的会话，将 `WHATSBIBZ_AUTH_DIR` 设置为相同的私有目录；该示例启用 `preserveSession: true`，并回复收到的 `ping` 消息。
 
 手机号或二维码配对成功后，只有账户真正登录并且 socket 进入 `open` 状态（包括服务器要求配对后重连的情况），才会默认尝试自动关注频道；仅获取配对码或二维码不会触发关注。服务器仍可能拒绝请求，无法强制保证成功。
+
+## 机器人与贴纸工具（2.1.2）
+
+此开发版本新增命令/插件路由、持久去重、发送队列、诊断、贴纸转换、实验性贴纸反应候选实现和单独的引用贴纸回复。此工作区还默认启用仅含计数的高层客户端活动摘要和简短 TTY 横幅闪光；其他日志不会自动脱敏。这些功能**尚未包含在 npm 2.1.1 中**。请参阅仓库中的[开发指南](docs/zh/guide/bot-toolkit.md)与 [`example/starter-bot.js`](example/starter-bot.js)。一次经授权的实时测试在 Android 上查看时，反应候选实现获得服务器 ACK 但没有显示；其是否为正确的原生反应格式尚未验证。用户确认设备上有贴纸反应按钮，但原因仍不明。后来一次获授权的私聊测试中，接收方报告该候选实现在文本消息上显示为反应；普遍兼容性仍未测试。同一次测试确认引用贴纸回复可见。示例默认关闭自动关注；库本身的默认行为仍如上所述为开启。
 
 ## 高层客户端：`createBibzWhats()`
 
@@ -465,6 +472,8 @@ WebP 本身没有声音：helper 分别上传动态 WebP 和 Ogg Opus，再发�
 
 此前一次授权实时测试中，**短贴纸**获得服务器 ACK，所有者确认可见且有声音；该测试未验证 10 分钟播放。参见**[完整指南和故障排查](https://whatsbibz.xbibzclone.my.id/zh/guide/sound-sticker)**。
 
+**2.1.2 版本（npm 2.1.1 不包含）：**有声贴纸的 EXIF 默认发布者为 `Created By Lib WhatsBibz Dev`。这是元数据，不是画面水印；是否显示取决于 WhatsApp 客户端。
+
 ## 文本格式与聊天标记（Markdown）
 
 ### 1）WhatsApp 原生格式（原样发送，不做转换）
@@ -681,7 +690,7 @@ await rich.send(jid, { forwarded: true, includesUnifiedResponse: true });
 
 ## 实验性语音通话
 
-`VoipClient` 需要 `@roamhq/wrtc` 和 FFmpeg。仅呼叫同意的接收方，并使用有权播放的音频。最近修改前的一次真实测试曾响铃，但出现 `ICE_FAILED` 且没有声音；后续修改仅经过离线测试，**尚未证明真实通话成功**。详情及一次呼叫示例见 [VoIP 指南](https://whatsbibz.xbibzclone.my.id/zh/guide/voip)。
+`VoipClient` 需要 `@roamhq/wrtc` 和 FFmpeg。仅呼叫同意的接收方，并使用有权播放的音频。随后一次真实 MP3 测试使用默认 relay 重试设置，接收方确认听到音乐；日志显示 `Active` 和双向 relay 包。此前禁用重试的测试已接听但无声，且出现 `ICE_FAILED`。一次成功不能保证其他网络可用，也不能证明此前失败原因。详情及一次呼叫示例见 [VoIP 指南](https://whatsbibz.xbibzclone.my.id/zh/guide/voip)。
 
 ## 底层 API（兼容 Baileys）
 

@@ -9,6 +9,20 @@ const configDir = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(configDir, '../..')
 const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as { version: string }
 const repository = projectLinks.repository
+const canonicalSite = 'https://whatsbibz.xbibzclone.my.id'
+const docsRoot = path.resolve(configDir, '..')
+const canonicalPath = (relativePath: string) => {
+  const raw = relativePath.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')
+  return `/${raw}`
+}
+const localizedPaths = (relativePath: string) => {
+  const stem = relativePath.replace(/^(en|zh)\//, '')
+  return [
+    { lang: 'id', file: stem },
+    { lang: 'en', file: `en/${stem}` },
+    { lang: 'zh-Hans', file: `zh/${stem}` },
+  ].filter(({ file }) => fs.existsSync(path.join(docsRoot, file)))
+}
 const rawLogo = 'https://raw.githubusercontent.com/XbibzOfficial777/whatsbibz/main/assets/logo/png/mark-512.png'
 const rawFavicon = 'https://raw.githubusercontent.com/XbibzOfficial777/whatsbibz/main/assets/logo/whatsbibz.ico'
 const onGitHubActions = process.env.GITHUB_ACTIONS === 'true'
@@ -21,6 +35,11 @@ const versionMenu = (label: string) => ({
     { text: label === 'Version' ? 'npm package' : label === '版本' ? 'npm 软件包' : 'Paket npm', link: projectLinks.npm },
     { text: 'GitHub', link: repository },
     { text: label === 'Version' ? 'Changelog' : label === '版本' ? '更新日志' : 'Catatan versi', link: `${repository}/blob/main/CHANGELOG.md` },
+    { text: 'Xbibz Official Technology ID', items: [
+      { text: 'TikTok · @xbibzofficial', link: projectLinks.tiktok },
+      { text: 'Telegram · @xbibzofficial', link: projectLinks.telegram },
+      { text: 'GitHub · XbibzOfficial777', link: projectLinks.developerGitHub },
+    ] },
   ],
 })
 
@@ -37,6 +56,7 @@ const sidebarId = [
     { text: 'Koneksi, reconnect, dan event', link: '/guide/connection-events' },
     { text: 'Pesan: kirim dan baca', link: '/guide/messages' },
     { text: 'Resep tombol, media, dan slide', link: '/guide/message-recipes' },
+    { text: 'Toolkit bot dan stiker', link: '/guide/bot-toolkit' },
     { text: 'Stiker bersuara dari video', link: '/guide/sound-sticker' },
     { text: 'Panggilan suara eksperimental', link: '/guide/voip' },
     { text: 'Tombol interaktif', link: '/guide/interactive-messages' },
@@ -58,6 +78,7 @@ const sidebarId = [
     { text: 'Ekspor publik', link: '/reference/exports' },
   ] },
   { text: 'Lainnya', items: [
+    { text: 'Prompt untuk AI agent', link: '/guide/ai-prompts' },
     { text: 'Contoh', link: '/examples' },
     { text: 'FAQ', link: '/faq' },
     { text: 'Keamanan dan batas penggunaan', link: '/security' },
@@ -78,6 +99,7 @@ const sidebarEn = [
     { text: 'Connection and events', link: '/en/guide/connection-events' },
     { text: 'Sending and reading messages', link: '/en/guide/messages' },
     { text: 'Button, media and slide recipes', link: '/en/guide/message-recipes' },
+    { text: 'Bot and sticker toolkit', link: '/en/guide/bot-toolkit' },
     { text: 'Sound sticker from video', link: '/en/guide/sound-sticker' },
     { text: 'Experimental voice calls', link: '/en/guide/voip' },
     { text: 'Interactive messages', link: '/en/guide/interactive-messages' },
@@ -99,6 +121,7 @@ const sidebarEn = [
     { text: 'Public exports', link: '/en/reference/exports' },
   ] },
   { text: 'More', items: [
+    { text: 'AI agent prompts', link: '/en/guide/ai-prompts' },
     { text: 'Examples', link: '/en/examples' },
     { text: 'FAQ', link: '/en/faq' },
     { text: 'Security and responsible use', link: '/en/security' },
@@ -119,6 +142,7 @@ const sidebarZh = [
     { text: '连接与事件', link: '/zh/guide/connection-events' },
     { text: '发送与读取消息', link: '/zh/guide/messages' },
     { text: '按钮、媒体与轮播示例', link: '/zh/guide/message-recipes' },
+    { text: '机器人与贴纸工具', link: '/zh/guide/bot-toolkit' },
     { text: '视频转有声贴纸', link: '/zh/guide/sound-sticker' },
     { text: '实验性语音通话', link: '/zh/guide/voip' },
     { text: '交互消息', link: '/zh/guide/interactive-messages' },
@@ -140,6 +164,7 @@ const sidebarZh = [
     { text: '公开导出', link: '/zh/reference/exports' },
   ] },
   { text: '更多', items: [
+    { text: 'AI 智能体提示词', link: '/zh/guide/ai-prompts' },
     { text: '示例', link: '/zh/examples' },
     { text: '常见问题', link: '/zh/faq' },
     { text: '安全与负责任使用', link: '/zh/security' },
@@ -170,6 +195,7 @@ const searchForLocale = (locale: keyof typeof searchTranslations) => ({
 const localSearch = searchForLocale('root')
 
 const sharedTheme = {
+  packageVersion: pkg.version,
   logo: { src: logoSrc, alt: 'WhatsBibz mark' },
   search: localSearch,
   socialLinks: [{ icon: 'github', link: repository }],
@@ -267,6 +293,24 @@ export default defineConfig({
   description: 'Panduan dan referensi WhatsBibz, library WhatsApp Web multi-device untuk Node.js.',
   base: process.env.PAGES_BASE_PATH || '/',
   cleanUrls: true,
+  sitemap: { hostname: canonicalSite },
+  transformHead({ pageData, title, description }) {
+    const relativePath = pageData.relativePath
+    if (!relativePath || relativePath === '404.md') return []
+    const canonical = `${canonicalSite}${canonicalPath(relativePath)}`
+    const links = localizedPaths(relativePath)
+    const head: [string, Record<string, string>][] = [
+      ['link', { rel: 'canonical', href: canonical }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: canonical }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:image', content: `${canonicalSite}/whatsbibz-mark.png` }],
+      ['meta', { name: 'twitter:card', content: 'summary' }],
+    ]
+    for (const { lang, file } of links) head.push(['link', { rel: 'alternate', hreflang: lang, href: `${canonicalSite}${canonicalPath(file)}` }])
+    return head
+  },
   lastUpdated: true,
   locales: {
     root: { label: 'Bahasa Indonesia', lang: 'id-ID', link: '/', title: 'WhatsBibz', description: 'Dokumentasi WhatsBibz dalam Bahasa Indonesia.', themeConfig: themeId },
@@ -280,8 +324,6 @@ export default defineConfig({
   },
   head: [
     ['meta', { name: 'theme-color', content: '#11695d' }],
-    ['meta', { property: 'og:title', content: 'WhatsBibz Documentation' }],
-    ['meta', { property: 'og:description', content: 'Guides and API reference for @xbibzlibrary/whatsbibz.' }],
     ['link', { rel: 'icon', type: 'image/x-icon', href: faviconSrc }],
   ],
   markdown: {

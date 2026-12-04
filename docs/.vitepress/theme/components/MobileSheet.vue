@@ -68,6 +68,13 @@ watch(() => route.path, () => { open.value = false })
         </div>
         <nav class="ww-mobile-nav" :aria-label="copy.nav">
           <section>
+            <p class="ww-mobile-label">WhatsBibz v{{ theme.packageVersion }}</p>
+            <p class="ww-mobile-label">Xbibz Official Technology ID</p>
+            <a class="ww-mobile-link" :href="projectLinks.tiktok" target="_blank" rel="noopener noreferrer" @click="open = false"><span>TikTok · @xbibzofficial</span><ArrowUpRight :size="15" /></a>
+            <a class="ww-mobile-link" :href="projectLinks.telegram" target="_blank" rel="noopener noreferrer" @click="open = false"><span>Telegram · @xbibzofficial</span><ArrowUpRight :size="15" /></a>
+            <a class="ww-mobile-link" :href="projectLinks.developerGitHub" target="_blank" rel="noopener noreferrer" @click="open = false"><span>GitHub · XbibzOfficial777</span><ArrowUpRight :size="15" /></a>
+          </section>
+          <section>
             <p class="ww-mobile-label">{{ copy.quick }}</p>
             <a class="ww-mobile-link" :href="contactHref" @click="open = false">
               <span>{{ copy.contact }}</span><ArrowUpRight :size="15" />

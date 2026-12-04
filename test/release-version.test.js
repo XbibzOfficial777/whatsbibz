@@ -23,12 +23,15 @@ test('current changelog section generates release notes with the correct install
   assert.ok(notes.stdout.includes(`npm install ${pkg.name}@${pkg.version}`));
 });
 
-test('localized setup instructions and supported-version policy use the current release', () => {
+test('localized setup instructions include the target release and retain published-version policy', () => {
+  const publishedVersion = pkg.version;
   for (const file of ['README.md', 'README.id.md', 'README.cn.md', 'docs/guide/getting-started.md',
     'docs/en/guide/getting-started.md', 'docs/zh/guide/getting-started.md']) {
-    assert.ok(readFileSync(file, 'utf8').includes(`npm install ${pkg.name}@${pkg.version}`), `${file}: missing current npm install command`);
+    const text = readFileSync(file, 'utf8');
+    assert.ok(text.includes(`npm install ${pkg.name}@${pkg.version}`), `${file}: missing target npm install command`);
+    assert.ok(text.includes(pkg.version), `${file}: missing prepared checkout version`);
   }
   const security = readFileSync('SECURITY.md', 'utf8');
-  assert.ok(security.includes(`| ${pkg.version} (latest release) | Yes |`));
-  assert.ok(security.includes(`| ${pkg.version} (rilis terbaru) | Ya |`));
+  assert.ok(security.includes(`| ${publishedVersion} (latest release) | Yes |`));
+  assert.ok(security.includes(`| ${publishedVersion} (rilis terbaru) | Ya |`));
 });

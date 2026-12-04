@@ -38,6 +38,10 @@ WhatsBibz is a multi-device WhatsApp Web library for Node.js, based on a maintai
   <a class="ww-card" href="./reference/client-options"><span class="ww-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--background)"/><circle cx="15" cy="12" r="2" fill="var(--background)"/><circle cx="7" cy="18" r="2" fill="var(--background)"/></svg></span><span class="ww-card-copy"><strong>Option reference</strong><span>Client defaults, events, helpers, pairing controller, and identity utilities.</span></span></a>
 </div>
 
+## Bot, sticker, and MP3 call examples
+
+Explore the [bot and sticker toolkit](/en/guide/bot-toolkit), [experimental MP3 call guide](/en/guide/voip), and [copyable AI agent prompts](/en/guide/ai-prompts). New features are prepared for 2.1.2 and are not in npm 2.1.1; check the version status before installing.
+
 ## Integration model
 
 There are two API layers. Start with `createBibzWhats()` when you want the library to manage pairing, authentication, reconnects, and session recovery. Use `makeWASocket()` when your application needs to manage auth state and lifecycle itself. Both paths expose the same socket events and Baileys-style methods.

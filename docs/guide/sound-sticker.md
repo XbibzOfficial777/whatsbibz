@@ -13,6 +13,12 @@ Helper tersedia mulai npm **2.1.0** (tidak di **2.0.0**), tetapi 2.1.0 hanya men
 Audio panjang ini eksperimental: penerima dapat menolak, memotong, atau tidak memutarnya. [Pengamatan pada versi uji WhatsApp](https://www.androidauthority.com/whatsapp-sound-stickers-apk-teardown-3724247/) melaporkan batas editor yang jauh lebih pendek, bukan jaminan perilaku seluruh klien. Uji live terdahulu hanya membuktikan stiker pendek tampil dan bersuara pada satu akun, **bukan** pemutaran 10 menit.
 :::
 
+::: tip Watermark metadata di checkout pengembangan
+Perubahan ini **belum dirilis di npm 2.1.1**; gunakan 2.1.2 setelah tersedia atau checkout yang sesuai. Pada versi 2.1.2, `convertVideoToSoundSticker()` dan `sendVideoAsSoundSticker()` menambahkan EXIF dengan nama paket `WhatsBibz` dan publisher bawaan **`Created By Lib WhatsBibz Dev`**. Ini metadata/info stiker, **bukan tulisan pada gambar**; tampilan atau penghapusan metadata bergantung pada klien WhatsApp. Opsi `pack`, `author`, `emojis`, dan `packId` dapat mengganti metadata; masing-masing `pack`, `author`, dan `packId` maksimal 128 byte UTF-8, dengan maksimal 8 emoji (32 byte per emoji). Ukuran akhir WebP termasuk EXIF tetap maksimal 500 KiB; bila tidak muat, kualitas dicoba lebih rendah atau proses gagal, tanpa menghapus watermark diam-diam.
+
+Dalam satu uji live berizin terhadap checkout ini, pemilik mengonfirmasi informasi pembuat tersebut tampil. Ini pengamatan satu perangkat/akun, bukan jaminan untuk semua klien.
+:::
+
 ## 1. Persiapan
 
 - Gunakan Node.js yang masih didukung dan telah dipatch, serta checkout terbaru repository. Contoh bot berada di repository, **tidak disertakan dalam tarball npm**.

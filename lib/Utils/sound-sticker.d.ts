@@ -8,6 +8,9 @@ export declare const SOUND_STICKER_MAX_WEBP_BYTES: number;
 export declare const SOUND_STICKER_MAX_AUDIO_BYTES: number;
 export declare const SOUND_STICKER_MAX_ANIMATION_SECONDS: number;
 export declare const SOUND_STICKER_MAX_AUDIO_SECONDS: number;
+/** Default EXIF sticker pack name and publisher (metadata, not visible overlay). */
+export declare const SOUND_STICKER_DEFAULT_PACK: 'WhatsBibz';
+export declare const SOUND_STICKER_DEFAULT_WATERMARK: 'Created By Lib WhatsBibz Dev';
 /** Existing name; now the maximum audio duration (600 seconds). */
 export declare const SOUND_STICKER_MAX_SECONDS: number;
 
@@ -27,6 +30,14 @@ export interface SoundStickerConvertOptions {
     ffmpegPath?: string;
     /** Trusted operator-supplied binary path. Defaults to `ffprobe` on PATH. */
     ffprobePath?: string;
+    /** EXIF sticker pack name, at most 128 UTF-8 bytes. Defaults to `WhatsBibz`. */
+    pack?: string;
+    /** EXIF sticker publisher, at most 128 UTF-8 bytes. Defaults to `Created By Lib WhatsBibz Dev`. */
+    author?: string;
+    /** Optional EXIF emojis (at most 8, each at most 32 UTF-8 bytes). */
+    emojis?: string[];
+    /** Optional EXIF pack ID (at most 128 UTF-8 bytes); otherwise randomly generated. */
+    packId?: string;
 }
 export interface SoundStickerMedia {
     sticker: Buffer;

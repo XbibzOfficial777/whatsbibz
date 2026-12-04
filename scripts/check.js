@@ -5,6 +5,8 @@ const required = [
   'useMultiFileAuthState', 'DisconnectReason', 'fetchLatestWaWebVersion', 'downloadMediaMessage',
   'BibzWhatsEngine', 'makePairingQRRenderer', 'handleCompanionRegRefresh', 'Browsers',
   'sendText', 'sendMedia', 'extractMessage', 'LidMap', 'wipeAuthDir', 'BIBZWHATS_VERSION',
+  'createCommandRouter', 'createFileMessageDeduper', 'createSendQueue', 'createBotDiagnostics', 'createCallDiagnostics', 'createBotActivityLogger',
+  'convertToSticker', 'addStickerExif', 'sendStickerReaction', 'sendStickerReply', 'getStickerReaction',
   'safeFetch', 'assertSafeUrl', 'withSafeFetchHeaders', 'isNodePatchedOct2026', 'getNodeSecurityStatus', 'SAFE_ACCEPT_ENCODING',
 ];
 const missing = required.filter((k) => !(k in bw));

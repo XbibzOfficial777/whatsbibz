@@ -128,3 +128,29 @@ test('synthetic WASM call produces signaling without any socket or network', { s
   assert.equal(child.status, 0, `synthetic WASM call failed: ${child.stderr?.slice(-2000)}`);
   assert.match(child.stdout, /WASM_SYNTHETIC_SIGNAL_ONLY/);
 });
+
+test('real WASM capture binding receives synthetic PCM locally without socket or network',
+  { skip: required ? false : 'set REQUIRE_VOIP_WASM=1', timeout: 70_000 }, () => {
+    const code = `
+      import assert from 'node:assert/strict';
+      import { WasmEngine } from './lib/VoIP/wasm-engine.js';
+      const engine = new WasmEngine({ workerPoolSize: 8, enableLogs: false,
+        callbacks: { onCallEvent() {}, onSignalingXmpp() {}, sendDataToRelay() { return 0; } } });
+      let ptr = 0;
+      try {
+        await engine.initialize();
+        engine.initVoipStack('12345678901:1@s.whatsapp.net', '12345678901@s.whatsapp.net', '12345678901@lid');
+        await engine.waitForVoipStackReady();
+        ptr = engine.malloc(320 * 4);
+        assert.ok(ptr > 0 && ptr % 4 === 0);
+        assert.equal(engine.sendAudioData(new Float32Array(320).fill(0.1), 0), false);
+        assert.equal(engine.sendAudioData(new Float32Array(320).fill(0.1), ptr + 1), false);
+        assert.equal(engine.sendAudioData(new Float32Array(320).fill(0.1), ptr), true);
+      } finally { if (ptr) engine.free(ptr); engine.destroy(); }
+      console.log('WASM_SYNTHETIC_PCM_BINDING_ONLY');
+    `;
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: process.cwd(), encoding: 'utf8', timeout: 60_000 });
+    assert.equal(child.error, undefined, `WASM capture child timed out: ${child.error?.message}`);
+    assert.equal(child.status, 0, `WASM capture binding failed: ${child.stderr?.slice(-2000)}`);
+    assert.match(child.stdout, /WASM_SYNTHETIC_PCM_BINDING_ONLY/);
+  });

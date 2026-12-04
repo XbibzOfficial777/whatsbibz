@@ -15,6 +15,7 @@ import {
   convertVideoToSoundSticker, sendVideoAsSoundSticker,
   SOUND_STICKER_MAX_INPUT_BYTES, SOUND_STICKER_MAX_WEBP_BYTES, SOUND_STICKER_MAX_AUDIO_BYTES,
   SOUND_STICKER_MAX_ANIMATION_SECONDS, SOUND_STICKER_MAX_AUDIO_SECONDS, SOUND_STICKER_MAX_SECONDS,
+  SOUND_STICKER_DEFAULT_PACK, SOUND_STICKER_DEFAULT_WATERMARK,
 } from '../lib/Utils/sound-sticker.js';
 
 const ffmpeg = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8', timeout: 15000 });
@@ -89,29 +90,50 @@ function assertAudibleOriginalSine(ogg, { startSeconds = 0, durationSeconds, exp
   return pcm.length / 2 / 48000;
 }
 
-function webpInfo(data) {
+function webpInfo(data, expected = { pack: 'WhatsBibz', author: 'Created By Lib WhatsBibz Dev', emojis: [] }) {
   assert.equal(data.toString('ascii', 0, 4), 'RIFF');
   assert.equal(data.toString('ascii', 8, 12), 'WEBP');
   assert.equal(data.readUInt32LE(4) + 8, data.length);
-  let pos = 12, frames = 0, durationMs = 0, dimensions, loopCount;
+  let pos = 12, frames = 0, durationMs = 0, dimensions, loopCount, flags, exif;
+  let exifCount = 0;
   while (pos + 8 <= data.length) {
     const name = data.toString('ascii', pos, pos + 4);
     const size = data.readUInt32LE(pos + 4);
     assert.ok(pos + 8 + size <= data.length);
-    if (name === 'VP8X') dimensions = [data.readUIntLE(pos + 12, 3) + 1, data.readUIntLE(pos + 15, 3) + 1];
+    if (name === 'VP8X') {
+      flags = data[pos + 8];
+      dimensions = [data.readUIntLE(pos + 12, 3) + 1, data.readUIntLE(pos + 15, 3) + 1];
+    }
     if (name === 'ANIM') loopCount = data.readUInt16LE(pos + 12);
     if (name === 'ANMF') { frames++; durationMs += data.readUIntLE(pos + 20, 3); }
+    if (name === 'EXIF') { exif = data.subarray(pos + 8, pos + 8 + size); exifCount++; }
     pos += 8 + size + size % 2;
   }
+  assert.equal(pos, data.length);
   assert.deepEqual(dimensions, [512, 512]);
   assert.equal(loopCount, 0); // WebP loop count 0 requests infinite repetition
   assert.ok(frames >= 2);
   assert.ok(durationMs > 0 && durationMs <= SOUND_STICKER_MAX_ANIMATION_SECONDS * 1000 + 100,
     `animation duration ${durationMs} ms exceeds five seconds`);
-  return { frames, durationMs };
+  assert.equal(exifCount, 1, 'sound sticker must have exactly one EXIF chunk');
+  assert.ok(flags & 0x08, 'VP8X must signal the EXIF feature');
+  assert.equal(exif.subarray(0, 4).toString('hex'), '49492a00'); // little-endian TIFF
+  const size = exif.readUInt32LE(14), offset = exif.readUInt32LE(18);
+  assert.equal(offset, 22);
+  assert.equal(offset + size, exif.length);
+  const metadata = JSON.parse(exif.subarray(offset, offset + size).toString('utf8'));
+  assert.equal(metadata['sticker-pack-name'], expected.pack);
+  assert.equal(metadata['sticker-pack-publisher'], expected.author);
+  assert.deepEqual(metadata.emojis, expected.emojis);
+  if (expected.packId) assert.equal(metadata['sticker-pack-id'], expected.packId);
+  else assert.ok(metadata['sticker-pack-id']);
+  assert.ok(data.length <= SOUND_STICKER_MAX_WEBP_BYTES, 'EXIF is included in the final 500 KiB limit');
+  return { frames, durationMs, metadata };
 }
 
 test('video conversion keeps the original audio past five seconds while bounding the animation', integration, async () => {
+  assert.equal(SOUND_STICKER_DEFAULT_PACK, 'WhatsBibz');
+  assert.equal(SOUND_STICKER_DEFAULT_WATERMARK, 'Created By Lib WhatsBibz Dev');
   const result = await convertVideoToSoundSticker(video);
   webpInfo(result.sticker);
   assert.ok(result.sticker.length <= SOUND_STICKER_MAX_WEBP_BYTES);
@@ -120,6 +142,84 @@ test('video conversion keeps the original audio past five seconds while bounding
   assert.ok(result.peakDb > -70);
   const seconds = assertAudibleOriginalSine(result.audio);
   assert.ok(seconds > 6.2 && seconds < 6.6, `decoded duration: ${seconds}`);
+});
+
+test('optional sticker EXIF can be customized without changing the audio', integration, async () => {
+  const metadata = { pack: 'Paket Audio', author: 'Pembuat', emojis: ['😊', '🎧'], packId: 'synthetic-sound-pack' };
+  const result = await convertVideoToSoundSticker(video, metadata);
+  webpInfo(result.sticker, metadata);
+  assertAudibleOriginalSine(result.audio, { durationSeconds: 1 });
+  const partial = await convertVideoToSoundSticker(video, { author: 'Penguji' });
+  webpInfo(partial.sticker, { pack: 'WhatsBibz', author: 'Penguji', emojis: [] });
+});
+
+test('invalid EXIF options fail before any media process or upload', async () => {
+  const input = Buffer.from('placeholder');
+  const invalid = [
+    { pack: 1 }, { author: null }, { author: '界'.repeat(43) },
+    { emojis: '😊' }, { emojis: Array(9).fill('a') }, { emojis: ['x'.repeat(33)] },
+    { packId: 'x'.repeat(129) },
+  ];
+  for (const options of invalid) {
+    await assert.rejects(convertVideoToSoundSticker(input, { ...options, ffprobePath: '/must-not-run' }), { code: 'BAD_OPTIONS' });
+  }
+  const { sock, uploads, relayed } = fakeSocket();
+  await assert.rejects(sendVideoAsSoundSticker(sock, '12345678901@s.whatsapp.net', input, { author: 42 }), { code: 'BAD_OPTIONS' });
+  assert.equal(uploads.length, 0);
+  assert.equal(relayed.length, 0);
+});
+
+// Proxy the real FFmpeg and, for selected video encodes only, append a valid
+// ignorable RIFF chunk. This deterministically makes the raw image fit while
+// leaving too little room for EXIF, exercising the quality fallback.
+async function paddingFfmpeg(mode) {
+  const wrapper = path.join(dir, `ffmpeg-padding-${mode}.mjs`);
+  const log = path.join(dir, `ffmpeg-padding-${mode}.log`);
+  const script = `#!${process.execPath}
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+const args = process.argv.slice(2);
+const outcome = spawnSync('ffmpeg', args, { stdio: 'inherit' });
+if (outcome.error || outcome.status !== 0) process.exit(outcome.status || 1);
+if (args.includes('libwebp_anim')) {
+  const log = ${JSON.stringify(log)};
+  appendFileSync(log, '1');
+  const count = readFileSync(log).length;
+  if (${JSON.stringify(mode)} === 'always' || count === 1) {
+    const output = args.at(-1), data = readFileSync(output), target = 500 * 1024 - 16;
+    const extra = target - data.length;
+    if (extra < 8 || extra % 2) process.exit(3);
+    const junk = Buffer.alloc(extra);
+    junk.write('JUNK', 0, 4, 'ascii'); junk.writeUInt32LE(extra - 8, 4);
+    const padded = Buffer.concat([data, junk]); padded.writeUInt32LE(padded.length - 8, 4);
+    writeFileSync(output, padded);
+  }
+}
+`;
+  await writeFile(wrapper, script, { mode: 0o700, flag: 'wx' });
+  return { wrapper, log };
+}
+
+const boundaryIntegration = {
+  skip: !capable ? 'requires FFmpeg and FFprobe' : process.platform === 'win32' ? 'requires an executable POSIX wrapper' : false,
+  timeout: 120_000,
+};
+
+test('sound-sticker conversion retries lower quality when EXIF alone exceeds the size cap', boundaryIntegration, async () => {
+  const { wrapper, log } = await paddingFfmpeg('once');
+  const result = await convertVideoToSoundSticker(video, { ffmpegPath: wrapper });
+  assert.equal((await readFile(log, 'utf8')).length, 2, 'the first candidate fit before EXIF, so a second encode is required');
+  webpInfo(result.sticker);
+  assertAudibleOriginalSine(result.audio, { durationSeconds: 1 });
+});
+
+test('no EXIF-sized candidate fails closed without uploading or dropping the watermark', boundaryIntegration, async () => {
+  const { wrapper, log } = await paddingFfmpeg('always');
+  const { sock, uploads, relayed } = fakeSocket();
+  await assert.rejects(sendVideoAsSoundSticker(sock, '12345678901@s.whatsapp.net', video, { ffmpegPath: wrapper }), { code: 'STICKER_TOO_LARGE' });
+  assert.equal((await readFile(log, 'utf8')).length, 5);
+  assert.equal(uploads.length, 0);
+  assert.equal(relayed.length, 0);
 });
 
 test('maxAudioSeconds can opt into the previous five-second clipping behavior', integration, async () => {

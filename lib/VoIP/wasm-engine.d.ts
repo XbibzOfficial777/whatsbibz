@@ -104,7 +104,8 @@ export declare class WasmEngine {
     }) => void;
     handleOnTransportMessage: (data: Uint8Array, ip: string, port: number) => void;
     updateIceRtt: (rttMs: number, relayIp: string, relayPort: number) => void;
-    sendAudioData: (data: Float32Array, ptr: number) => void;
+    /** True means the local WASM binding was invoked, not that the peer heard audio. */
+    sendAudioData: (data: Float32Array, ptr: number) => boolean;
     malloc: (size: number) => number;
     free: (ptr: number) => void;
 }

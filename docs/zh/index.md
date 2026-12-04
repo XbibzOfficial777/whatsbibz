@@ -38,6 +38,10 @@ WhatsBibz 是基于维护中的 Baileys 分支构建的 Node.js 多设备 WhatsA
   <a class="ww-card" href="./reference/client-options"><span class="ww-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--background)"/><circle cx="15" cy="12" r="2" fill="var(--background)"/><circle cx="7" cy="18" r="2" fill="var(--background)"/></svg></span><span class="ww-card-copy"><strong>选项参考</strong><span>Client 默认值、事件、辅助函数、配对控制器与身份工具。</span></span></a>
 </div>
 
+## 机器人、贴纸与 MP3 通话示例
+
+查看[机器人与贴纸工具](/zh/guide/bot-toolkit)、[实验性 MP3 通话指南](/zh/guide/voip)及[可复制的 AI 智能体提示词](/zh/guide/ai-prompts)。新增功能为 2.1.2 准备，npm 2.1.1 不包含这些功能；安装前请核对版本状态。
+
 ## 集成方式
 
 WhatsBibz 提供两个 API 层。希望由库管理配对、身份验证、重连和会话恢复时，请使用 `createBibzWhats()`。如果应用需要自行管理 auth state 和生命周期，可使用 `makeWASocket()`。两种方式都可访问相同的 Socket 事件和 Baileys 风格方法。

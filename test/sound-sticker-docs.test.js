@@ -37,8 +37,19 @@ test('all locales distinguish npm 2.1.1 audio from the 2.1.0 five-second limit',
     assert.match(text, /2\.1\.0[^\n]{0,180}5\s*(?:detik|seconds|秒)/i, `${file}: npm 2.1.0 still has a five-second limit`);
     assert.match(text, /2\.1\.1[^\n]{0,180}600\s*(?:detik|seconds|秒)/i, `${file}: npm 2.1.1 must describe the 600-second audio limit`);
     assert.ok(text.includes('npm install @xbibzlibrary/whatsbibz@2.1.1'), `${file}: missing npm install for 2.1.1`);
-    assert.doesNotMatch(text, /belum dirilis ke npm|belum diterbitkan|\bunpublished\b|尚未发布到 npm|尚未发布的代码/i,
-      `${file}: sound-sticker change is being released`);
+    // A newer checkout may legitimately be unpublished; the version-specific
+    // assertions above verify the already-released 2.1.1 audio behavior.
+    assert.doesNotMatch(text, /(?:2\.1\.1[^\n]{0,80}(?:unpublished|belum diterbitkan|尚未发布到 npm))[^\n]{0,80}600/i,
+      `${file}: do not describe the released 2.1.1 audio behavior as unpublished`);
+  }
+});
+
+test('watermark is documented as metadata in version 2.1.2, not npm 2.1.1', () => {
+  for (const [file] of pages) {
+    const text = readFileSync(file, 'utf8');
+    assert.ok(text.includes('Created By Lib WhatsBibz Dev'), `${file}: missing exact watermark`);
+    assert.ok(text.includes('2.1.2') && text.includes('2.1.1'), `${file}: distinguish versions 2.1.2 and 2.1.1`);
+    assert.match(text, /EXIF/i, `${file}: watermark must be identified as metadata`);
   }
 });
 

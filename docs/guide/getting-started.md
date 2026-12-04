@@ -13,13 +13,16 @@ Panduan ini menyiapkan client pertama dari proyek Node.js kosong. WhatsBibz adal
 Setelah login terautentikasi, socket secara bawaan mencoba mengikuti `120363333911663927@newsletter` pada akun tertaut. Ini mengubah langganan akun; beritahu pemiliknya. Matikan dengan `socketConfig: { autoFollowChannel: false }` pada client atau `autoFollowChannel: false` pada socket. Menonaktifkan fitur tidak membatalkan follow yang sudah ada.
 :::
 
+
+**Status versi:** fitur baru memerlukan **2.1.2**. Perintah di bawah memasang 2.1.2 setelah versi tersebut tersedia di npm; atau gunakan checkout lokal yang sesuai. Lihat [toolkit bot](/guide/bot-toolkit), [VoIP](/guide/voip), dan [prompt AI agent](/guide/ai-prompts).
+
 ## 1. Siapkan proyek
 
 ```bash
 mkdir wa-bot && cd wa-bot
 npm init -y
 npm pkg set type=module
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 ```
 
 Simpan nomor dengan kode negara sebagai environment variable. Nomor pairing berisi digit saja: tanpa `+`, spasi, atau awalan `0` lokal. Jangan menulis token, kode pairing, atau kredensial sesi ke source control.

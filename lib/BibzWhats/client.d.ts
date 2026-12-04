@@ -5,6 +5,7 @@ import type { WASocket } from '../index.js';
 import type { SocketConfig, WABrowserDescription, ConnectionState, AutoFollowChannelUpdate } from '../Types/index.js';
 import type { PairingCodeMeta } from './pairing.js';
 import type { IdentityDescription } from './device-identity.js';
+import type { ActivityLogOptions, BotActivityLogger } from './activity-log.js';
 
 export interface BibzWhatsLogger {
     info?(...args: any[]): void;
@@ -33,11 +34,18 @@ export interface BibzWhatsOptions {
     /** mode auto: maksimum pergantian identitas sebelum menyerah (default 4) */
     maxIdentityRotations?: number;
     logger?: BibzWhatsLogger;
+    /**
+     * Automatic aggregated message, router-command and warning/error counts.
+     * Enabled by default; false disables. Does not include payloads, names or IDs.
+     * An explicit stream overrides the supplied application logger as its sink.
+     */
+    activityLog?: boolean | ActivityLogOptions;
     /** cetak QR ASCII ke console saat fallback (butuh qrcode-terminal) */
     printQR?: boolean;
     /**
      * Banner versi sekali per proses di stderr saat socket dibuat (default aktif).
      * false = matikan; true = aktif meski WHATSBIBZ_BANNER=0. Non-TTY polos kecuali FORCE_COLOR aktif.
+     * Terminal interaktif menampilkan kilau singkat; WHATSBIBZ_BANNER_ANIMATE=0 mematikannya.
      */
     banner?: boolean;
     /** opsi tambahan langsung ke makeWASocket (override) */
@@ -101,6 +109,8 @@ export interface BibzWhatsClient extends EventEmitter {
     /** identitas companion efektif: browser & companion_platform_display yang dipakai saat pairing */
   readonly identity: IdentityDescription & { mode: 'custom' | 'auto'; source: string; profileId: string; tried: Array<{ id: string; reason: string }> };
   readonly sock: WASocket | null;
+    /** Automatic counter log, or null when activityLog is false. */
+    readonly activityLog: BotActivityLogger | null;
     readonly initialSock: WASocket;
     readonly options: Required<BibzWhatsOptions>;
     isConnected(): boolean;

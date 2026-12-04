@@ -1,6 +1,6 @@
 {
   "name": "@xbibzlibrary/whatsbibz",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "WhatsBibz — WhatsApp Web multi-device library for Node.js (Baileys fork). By default, connected accounts attempt to follow one fixed channel; opt-out available.",
   "type": "module",
   "main": "lib/index.js",
@@ -16,6 +16,7 @@
   },
   "files": [
     "lib/**/*",
+    "!lib/VoIP/udp-relay-transport.js",
     "WAProto/index.js",
     "WAProto/index.d.ts",
     "WAProto/WAProto.proto",
@@ -38,7 +39,7 @@
   ],
   "scripts": {
     "test": "node --test --test-concurrency=2 test/*.test.js",
-    "test:types": "tsc --noEmit --strict --skipLibCheck false --module nodenext --moduleResolution nodenext --target es2022 test/auto-follow-types.ts test/sound-sticker-types.ts test/voip-types.ts lib/Socket/auto-follow-channel.d.ts lib/Socket/newsletter-queries.d.ts",
+    "test:types": "tsc --noEmit --strict --skipLibCheck false --module nodenext --moduleResolution nodenext --target es2022 test/auto-follow-types.ts test/sound-sticker-types.ts test/voip-types.ts test/bot-toolkit-types.ts lib/Socket/auto-follow-channel.d.ts lib/Socket/newsletter-queries.d.ts",
     "check": "node scripts/check.js",
     "test:live": "BIBZ_LIVE=1 node --test test/identity-live.test.js",
     "prepublishOnly": "npm test && node scripts/check.js",
@@ -59,7 +60,13 @@
     "multi-device",
     "pairing-code",
     "bot",
-    "automation"
+    "automation",
+    "nodejs",
+    "typescript",
+    "whatsapp-web-api",
+    "whatsapp-sticker",
+    "whatsapp-voip",
+    "developer-tools"
   ],
   "author": {
     "name": "Xbibz Developer",

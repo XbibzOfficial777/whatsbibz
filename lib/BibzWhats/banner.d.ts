@@ -6,7 +6,7 @@
 export const BANNER_FONT: string;
 export const BANNER_FILTER: string;
 
-/** Banner polos dengan versi paket, tanpa kode ANSI atau newline tambahan. */
+/** Banner polos dengan versi paket dan media sosial developer, tanpa kode ANSI atau newline tambahan. */
 export const BANNER_TEXT: string;
 
 export interface BannerRenderOptions {
@@ -30,5 +30,5 @@ export function printBanner(
     options?: BannerRenderOptions & { write?: (chunk: string) => void },
 ): boolean;
 
-/** @internal Prints the automatic startup banner once per process on stderr. */
+/** @internal Prints once on stderr with a brief TTY-only sparkle; respects NO_COLOR/NO_MOTION/CI and WHATSBIBZ_BANNER_ANIMATE=0. */
 export function printAutomaticBanner(enabled?: boolean, options?: { env?: NodeJS.ProcessEnv; stream?: NodeJS.WritableStream }): boolean;

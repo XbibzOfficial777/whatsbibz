@@ -156,3 +156,57 @@ test('ICE failure retries the advertised port on the same IP with the same crede
   assert.ok(diagnostic.some((d) => d.code === 'TRY_ALTERNATE_SAME_RELAY_PORT'));
   await relay.closeAll();
 });
+
+test('zero reconnect attempts never retry a failed relay, even on sends or refreshed credentials', async () => {
+  const rtc = fakeRtc(), diagnostic = [];
+  const relay = new RelayRtcTransport({ maxReconnectAttempts: 0, loadWrtc: async () => rtc.module,
+    onTransportMessage() {}, onDiagnostic: (event) => diagnostic.push(event) });
+  try {
+    relay.updateRelayList(relayList('first-token')); await tick(); await tick();
+    assert.equal(rtc.peers.length, 1);
+    rtc.peers[0].iceConnectionState = 'failed'; rtc.peers[0].oniceconnectionstatechange();
+    relay.send(Buffer.from([3]), '192.0.2.10', 3478);
+    await delay(350); await tick();
+    relay.updateRelayList(relayList('refreshed-token')); await tick(); await tick();
+    relay.send(Buffer.from([4]), '192.0.2.10', 3478); await delay(350);
+    assert.equal(rtc.peers.length, 1, 'failed relay was not retried');
+    assert.equal(relay.getStats().connectionAttempts, 1);
+    assert.ok(!diagnostic.some((event) => event.code === 'TRY_ALTERNATE_SAME_RELAY_PORT'));
+    await relay.closeAll();
+    relay.updateRelayList(relayList('new-call-token')); await tick(); await tick();
+    assert.equal(rtc.peers.length, 2, 'closeAll resets the no-retry scope for a future call');
+  } finally { await relay.closeAll(); }
+});
+
+test('relay reconnect attempt limit accepts only bounded integers', () => {
+  for (const value of [-1, 5, 1.5, NaN, '0', null]) {
+    assert.throws(() => new RelayRtcTransport({ maxReconnectAttempts: value, onTransportMessage() {} }), TypeError);
+  }
+  assert.doesNotThrow(() => new RelayRtcTransport({ maxReconnectAttempts: 0, onTransportMessage() {} }));
+  assert.doesNotThrow(() => new RelayRtcTransport({ onTransportMessage() {} }));
+});
+
+test('zero reconnect attempts disables idle ICE restart without blocking another initial relay', async () => {
+  const rtc = fakeRtc(), diagnostic = [];
+  const relay = new RelayRtcTransport({ maxReconnectAttempts: 0, loadWrtc: async () => rtc.module,
+    onTransportMessage() {}, onDiagnostic: (event) => diagnostic.push(event) });
+  const update = relayList();
+  update.relays.push({ relay_id: 2, relay_name: 'two', token_id: 0,
+    addresses: [{ protocol: 0, ipv4: '192.0.2.11', port: 3478 }] });
+  const originalNow = Date.now;
+  try {
+    relay.updateRelayList(update); await tick(); await tick();
+    assert.equal(rtc.peers.length, 2);
+    const first = rtc.peers.find((pc) => pc.remote.sdp.includes('192.0.2.10'));
+    const second = rtc.peers.find((pc) => pc.remote.sdp.includes('192.0.2.11'));
+    first.iceConnectionState = 'failed'; first.oniceconnectionstatechange();
+    second.dc.open();
+    relay.send(Buffer.from([0x80, 0, 1]), '192.0.2.11', 3478);
+    Date.now = () => originalNow() + 11_000;
+    relay.send(Buffer.from([0, 3, 0]), '192.0.2.11', 3478);
+    await tick();
+    assert.equal(rtc.peers.length, 2);
+    assert.equal(relay.getStats().openConnections, 1);
+    assert.ok(!diagnostic.some((event) => event.code === 'ICE_RESTART'));
+  } finally { Date.now = originalNow; await relay.closeAll(); }
+});

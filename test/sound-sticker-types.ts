@@ -7,6 +7,8 @@ import {
   SOUND_STICKER_MAX_AUDIO_SECONDS,
   SOUND_STICKER_MAX_ANIMATION_SECONDS,
   SOUND_STICKER_MAX_AUDIO_BYTES,
+  SOUND_STICKER_DEFAULT_PACK,
+  SOUND_STICKER_DEFAULT_WATERMARK,
   SoundStickerError,
   proto,
   type SoundStickerConvertOptions,
@@ -18,7 +20,10 @@ import {
 declare const sock: WASocket;
 declare const input: WAMessage;
 declare const video: Buffer;
-const options: SoundStickerConvertOptions = { startSeconds: 1, maxAudioSeconds: 600, timeoutMs: 120_000 };
+const options: SoundStickerConvertOptions = { startSeconds: 1, maxAudioSeconds: 600, timeoutMs: 120_000,
+  pack: 'My Pack', author: 'My Author', emojis: ['🎧'], packId: 'my-pack' };
+const defaultPack: 'WhatsBibz' = SOUND_STICKER_DEFAULT_PACK;
+const defaultWatermark: 'Created By Lib WhatsBibz Dev' = SOUND_STICKER_DEFAULT_WATERMARK;
 const seconds: number = SOUND_STICKER_MAX_SECONDS;
 const audioSeconds: number = SOUND_STICKER_MAX_AUDIO_SECONDS;
 const animationSeconds: number = SOUND_STICKER_MAX_ANIMATION_SECONDS;
@@ -36,5 +41,9 @@ const code: string = error.code;
 const invalidOptions: SoundStickerConvertOptions = { startSeconds: 'five' };
 // @ts-expect-error maxAudioSeconds is numeric, not a string
 const invalidMax: SoundStickerConvertOptions = { maxAudioSeconds: '600' };
-void seconds; void audioSeconds; void animationSeconds; void audioBytes;
-void converted; void downloaded; void outgoing; void audio; void code; void invalidOptions; void invalidMax;
+// @ts-expect-error EXIF publisher must be a string
+const invalidAuthor: SoundStickerConvertOptions = { author: 123 };
+// @ts-expect-error EXIF emojis are a string array
+const invalidEmojis: SoundStickerConvertOptions = { emojis: '🎧' };
+void seconds; void audioSeconds; void animationSeconds; void audioBytes; void defaultPack; void defaultWatermark;
+void converted; void downloaded; void outgoing; void audio; void code; void invalidOptions; void invalidMax; void invalidAuthor; void invalidEmojis;

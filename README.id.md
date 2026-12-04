@@ -23,6 +23,9 @@
 
 ---
 
+
+**Panduan versi 2.1.2.** Mulai dari [panduan pemula](docs/guide/getting-started.md), [toolkit dan contoh](docs/guide/bot-toolkit.md), [panggilan MP3](docs/guide/voip.md), atau [prompt siap salin untuk AI agent](docs/guide/ai-prompts.md). Fitur baru tidak tersedia di npm 2.1.1; gunakan 2.1.2 setelah tersedia di npm atau checkout lokal yang sesuai.
+
 ## Daftar isi
 
 - [Mengapa WhatsBibz](#mengapa-whatsbibz)
@@ -82,7 +85,7 @@ Banyak API bergaya Baileys tetap tersedia, tetapi fork ini tidak identik dengan 
 
 ```bash
 # Dari direktori aplikasi (gunakan Node yang dipatch):
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 
 # Atau instal checkout lokal untuk pengembangan:
 npm install /path/absolut/ke/whatsbibz
@@ -147,6 +150,10 @@ client.on('newsletter-follow.update', ({ jid, status, attempt, retryInMs, error 
 Status: `checking`, `following`, `already-following`, `followed` (respons follow diterima tanpa error), `retrying`, atau `failed`. Pada API tingkat rendah, berikan opsi yang sama langsung ke `makeWASocket({ auth, autoFollowChannel: false })` dan dengarkan event pada `sock.ev`. Target otomatis tetap `120363333911663927@newsletter`; JID lain ditolak, termasuk ketika auto-follow dimatikan. Mematikan fitur tidak menghapus langganan yang sudah ada; bila diperlukan, setelah fitur dimatikan panggil `await sock.newsletterUnfollow(jid)` secara eksplisit. Jangan membagikan folder sesi atau kode pairing.
 
 Untuk pengembangan, jalankan checkout lokal (`npm ci`, lalu `node example/ping-bot.js NOMOR`); aplikasi dapat memakai `@xbibzlibrary/whatsbibz@2.1.1`. Lihat [laporan kompatibilitas 15 November 2026](KOMPATIBILITAS-WHATSAPP-2026-11.md) untuk sumber, perubahan, cara tes, dan keterbatasan.
+
+## Toolkit bot dan stiker (2.1.2)
+
+Checkout ini menambahkan command/plugin, deduplikasi persisten, antrean, diagnostik, toolkit stiker, prototipe reaksi stiker **eksperimental**, dan balasan stiker biasa. Di checkout ini wrapper juga mengaktifkan ringkasan aktivitas otomatis yang hanya berisi hitungan dan banner TTY berkilau singkat; log lain tidak otomatis disanitasi. Fitur tersebut **belum tersedia di npm 2.1.1**. Lihat [panduan pengembangan](docs/guide/bot-toolkit.md) dan [`example/starter-bot.js`](example/starter-bot.js) di repository. Pada satu uji live yang dilihat di Android, prototipe reaksi mendapat ACK server tetapi tidak muncul; format reaksi native belum terbukti. Pengguna mengonfirmasi tombol reaksi stiker tersedia, tetapi penyebabnya tetap belum diketahui. Dalam uji berizin berikutnya ke chat pribadi lain, pengguna melaporkan kandidat yang sama tampil sebagai reaksi pada pesan teks; kompatibilitas umum masih belum teruji. Balasan stiker berkutip terkonfirmasi pada uji yang sama. Contoh starter memilih opt-out auto-follow; default library tetap aktif seperti dijelaskan di atas.
 
 ## Klien tingkat tinggi: `createBibzWhats()`
 
@@ -488,6 +495,8 @@ WebP saja tidak menyimpan suara: helper mengunggah WebP animasi dan Ogg Opus sec
 
 Pada satu uji live terdahulu, stiker **pendek** mendapat ACK dan pemilik mengonfirmasi tampil serta bersuara; uji tersebut tidak membuktikan pemutaran 10 menit. Lihat **[panduan lengkap dan pemecahan masalah](https://whatsbibz.xbibzclone.my.id/guide/sound-sticker)**.
 
+**Versi 2.1.2 (bukan npm 2.1.1):** stiker audio diberi metadata EXIF publisher bawaan `Created By Lib WhatsBibz Dev`. Ini bukan overlay gambar; tampilan metadata bergantung pada klien WhatsApp.
+
 ## Format teks dan markup chat
 
 ### 1) Format asli WhatsApp (tanpa konversi)
@@ -704,7 +713,7 @@ Pesan rich/AI memakai schema internal (`forwardedAiBotMessageInfo`, `GenAI*` vie
 
 ## Panggilan suara eksperimental
 
-`VoipClient` memerlukan `@roamhq/wrtc` dan FFmpeg. Hubungi hanya penerima yang setuju dan gunakan audio yang berizin. Satu uji langsung sebelum perubahan terakhir sempat berdering tetapi gagal `ICE_FAILED` dan tidak terdengar; perbaikan setelah itu baru diuji offline, **belum membuktikan panggilan nyata berhasil**. Panduan [VoIP, diagnostik, dan contoh satu panggilan](https://whatsbibz.xbibzclone.my.id/guide/voip) menjelaskan batas, timeout, serta keamanan sesi.
+`VoipClient` memerlukan `@roamhq/wrtc` dan FFmpeg. Hubungi hanya penerima yang setuju dan gunakan audio yang berizin. Pada uji MP3 langsung berikutnya dengan retry relay default, penerima mengonfirmasi lagu terdengar; log menunjukkan `Active` dan paket relay dua arah. Uji sebelumnya dengan retry dimatikan terangkat tetapi diam dan menunjukkan `ICE_FAILED`. Satu panggilan berhasil bukan jaminan kompatibilitas atau bukti penyebab kegagalan sebelumnya. Panduan [VoIP, diagnostik, dan contoh satu panggilan](https://whatsbibz.xbibzclone.my.id/guide/voip) menjelaskan batas, timeout, serta keamanan sesi.
 
 ## API tingkat rendah (kompatibel Baileys)
 

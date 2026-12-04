@@ -23,6 +23,9 @@
 
 ---
 
+
+**Guide to version 2.1.2.** See [getting started](docs/en/guide/getting-started.md), [bot toolkit and examples](docs/en/guide/bot-toolkit.md), [MP3 calls](docs/en/guide/voip.md), and [copyable AI agent prompts](docs/en/guide/ai-prompts.md). npm 2.1.1 lacks the new APIs; use 2.1.2 once available on npm or a matching local checkout.
+
 ## Table of contents
 
 - [Why WhatsBibz](#why-whatsbibz)
@@ -82,7 +85,7 @@ Many Baileys-style APIs remain available, but this fork is not identical to ever
 
 ```bash
 # From your application directory (use a patched Node version):
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 
 # Or install a local checkout for development:
 npm install /absolute/path/to/whatsbibz
@@ -146,6 +149,10 @@ client.on('newsletter-follow.update', ({ jid, status, attempt, retryInMs, error 
 Statuses are `checking`, `following`, `already-following`, `followed` (the follow response returned without error), `retrying`, and `failed`. For the low-level API pass the same options directly to `makeWASocket({ auth, autoFollowChannel: false })` and listen on `sock.ev`. The automatic target is fixed to `120363333911663927@newsletter`; other JIDs are rejected even when auto-follow is disabled. Disabling the feature does not undo a previous subscription: disable first, then explicitly call `await sock.newsletterUnfollow(jid)` if needed. Never share session files or pairing codes.
 
 For development, run the checkout with `npm ci` and `node example/ping-bot.js PHONE`; applications can install `@xbibzlibrary/whatsbibz@2.1.1`. See [the November 15, 2026 compatibility report](KOMPATIBILITAS-WHATSAPP-2026-11.md) for sources and verification limits.
+
+## Bot toolkit (2.1.2)
+
+This checkout adds a command/plugin router, persistent deduplication, a send queue, diagnostics, sticker conversion, an experimental sticker-reaction candidate, and separate quoted sticker replies. The checkout also enables count-only activity summaries on the wrapper and a brief TTY banner sparkle; other logs are not automatically sanitized. These additions are **not in npm 2.1.1**. See the [development guide](docs/en/guide/bot-toolkit.md) and [`example/starter-bot.js`](example/starter-bot.js) in the repository. In one authorized live test viewed on Android, the reaction candidate received a server ACK but was not displayed; its native reaction format is unverified. The user confirmed that the sticker-reaction button is available, but the cause remains unknown. In a later authorized direct-chat test, the recipient reported seeing the candidate as a reaction on a text message; general compatibility is still untested. The quoted sticker reply was confirmed in the same test. The starter opts out of auto-follow, while the library default remains enabled as disclosed above.
 
 ## The high-level client: `createBibzWhats()`
 
@@ -487,6 +494,8 @@ WebP alone cannot carry sound: the helper uploads animated WebP and Ogg Opus sep
 
 In one earlier authorized live test, a **short** sticker received a server ACK and its owner confirmed display and sound; this did not establish ten-minute playback. See the **[complete guide and troubleshooting](https://whatsbibz.xbibzclone.my.id/en/guide/sound-sticker)**.
 
+**Version 2.1.2 (not in npm 2.1.1):** sound stickers receive EXIF with the default publisher `Created By Lib WhatsBibz Dev`. This is metadata, not a visual overlay; display depends on the WhatsApp client.
+
 ## Text formatting and chat markup
 
 ### 1) Native WhatsApp formatting (raw, no conversion)
@@ -703,7 +712,7 @@ These rich/AI messages use internal schemas (`forwardedAiBotMessageInfo`, `GenAI
 
 ## Experimental voice calls
 
-`VoipClient` requires `@roamhq/wrtc` and FFmpeg. Call only consenting recipients and use audio you are licensed to play. One live test before the latest changes rang but failed with `ICE_FAILED` and no audible audio; subsequent changes have only been tested offline and **do not prove a real call works**. See the [VoIP guide, diagnostics, and one-call example](https://whatsbibz.xbibzclone.my.id/en/guide/voip) for timeouts and session safety.
+`VoipClient` requires `@roamhq/wrtc` and FFmpeg. Call only consenting recipients and use audio you are licensed to play. In a later authorized live MP3 test using the default relay retry setting, the recipient confirmed hearing the song; `Active` and two-way relay packet counts were observed. An earlier test with retries disabled was answered but silent and showed `ICE_FAILED`. One successful call does not guarantee compatibility or establish the earlier failure’s cause. See the [VoIP guide, diagnostics, and one-call example](https://whatsbibz.xbibzclone.my.id/en/guide/voip) for timeouts and session safety.
 
 ## Low-level API (Baileys-compatible)
 

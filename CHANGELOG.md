@@ -7,6 +7,35 @@ Each entry ends with a short Indonesian summary (*Ringkasan*).
 
 ## [Unreleased]
 
+## [2.1.2] — 2026-11-15
+
+### Added
+- Add an indexable sitemap, robots.txt, canonical and localized alternate links, page-specific social sharing metadata, and clearer discovery links in documentation. Exclude the unfinished UDP relay prototype from the npm package.
+- Display Xbibz Official Technology ID social links under the terminal version banner and in desktop/mobile documentation version navigation.
+- Localized copyable AI-agent prompts for bot setup, sticker reactions, MP3 calls, and safe debugging, with consent and credential-safety boundaries. Add beginner navigation, VoIP result interpretation, examples and version-status notices to the guides.
+- Experimental `VoipClient.callMp3` accepts a bounded byte buffer or a URL on an operator-controlled exact HTTPS host allow-list. IPv4-only DNS answers are checked and pinned, with no redirect/local path, strict time/size bounds, FFprobe preflight, and pipe-only FFmpeg input. A repository-only, explicitly registered owner/alias-based `.callmp3` example is not enabled by default. The 60.0555-second sample was fully decoded into a mock sink offline; one subsequent live call was confirmed audible by its recipient; broader compatibility remains unverified and egress isolation is still recommended.
+- Sound-sticker conversion and sending now include EXIF with default pack `WhatsBibz` and publisher `Created By Lib WhatsBibz Dev` (customizable via `pack`/`author`/`emojis`/`packId`). This is metadata, not a visual overlay; client display varies. The 500 KiB WebP cap includes EXIF, with lower-quality retries or a fail-closed error. This change is not in npm 2.1.1.
+- Opt-in command/plugin router with socket-reconnect attachment, allow-lists, owner checks and fail-closed group-admin metadata checks; explicit trusted plugins and a repository-only starter bot.
+- Single-process persistent hashed message deduplication and a bounded in-memory send queue with global/per-chat pacing and bounded 429 handling. Neither provides exactly-once delivery or cross-process coordination.
+- Categorical bot/call diagnostic summaries, local PNG/JPEG/GIF/MP4-to-WebP sticker conversion and EXIF metadata, plus an experimental type-11 annotation candidate and a separate quoted-sticker reply. One authorized self-chat test confirmed the quoted reply, short sound sticker animation and sound, and default creator metadata. The type-11 candidate received a server ACK but the user did not see a sticker reaction; the cause and correct native reaction format remain unknown. The user confirmed that their Android device has a sticker-reaction button, which does not by itself establish compatibility with the candidate. A separate authorized manual-reaction observation ended when the connection closed; no structure was captured. Two later, separately authorized combined sessions closed with code 408 before an emoji reaction attempt was recorded and before sticker observation began; no automatic reconnect or resend occurred. Live MP3 results are recorded separately below.
+- Automatic, aggregated activity counters in the high-level wrapper for notify-message deliveries, routed command detections, and default logger warning/error calls; no message content, identifiers, or raw error details enter the summary. Counters are bounded, coalesced, handle backpressure, detach on socket changes/shutdown, and can be disabled with `activityLog: false`. Other/custom logs are not automatically sanitized. The version banner gains a brief append-only TTY sparkle; non-TTY and reduced-motion settings remain static.
+
+### Live verification (2.1.2 checkout)
+- A subsequent authorized MP3 call with default `relayReconnectAttempts: 4` was confirmed audible by the recipient. Logs showed `ICE_FAILED` followed by an open relay channel, `Active`, bidirectional relay packets and `SOURCE_FINISHED`. This is one successful call, not a compatibility guarantee or proof that retry settings caused the earlier failure.
+- One authorized direct-chat type-11 candidate received a server ACK; the recipient reported that the sticker appeared as a reaction on a text message. An earlier self-chat candidate did not display. Other versions, groups, parent types and general compatibility remain unverified.
+- One authorized MP3 call was reported answered but silent. `ICE_FAILED`, zero open relay channels and zero relay packets were observed; the local feeder remained silence and WASM `Active` was not observed. Relay retries and alternate-port attempts were deliberately disabled for this test. The root cause remains unknown; the later test below used a different retry setting.
+- Add `relayReconnectAttempts` (0–4, default 4); zero disables repeat attempts per relay and idle ICE restart until call cleanup. This controls relay connections, not recipient consent or call retries.
+
+### Fixed
+- VoIP capture starts selected audio only after `Active`; duplicate initialization does not restart it, same-format stop/start pauses/resumes it, late callbacks cannot reopen capture after call end, and mid-stream format changes fail rather than restart. Bounded `callMp3` adds preparation, connection and duration timers and an end-of-audio grace. Counters and local WASM calls do not prove peer delivery.
+- Sticker annotation inspection validates parent shape and, for envelopes, requires the same chat or an explicitly trusted alias pair. Malformed emoji-reaction targets no longer crash cleaning or emit a targetless event. Local classification/event tests show type-11 sticker candidates are media, while ordinary and encrypted reaction fields classify as reactions; no dedicated encrypted-reaction decode/event is implemented. This is not proof of the native reaction wire format.
+- Fail closed on malformed sticker/sound-sticker destinations, nonintegral prepared-media lengths, unsafe deduplication expiry, and conflicting or malformed 429 status or pacing metadata. Retry delays use the longest available value; noncanonical HTTP dates do not trigger automatic retries.
+- Reject conflicting WebP canvas headers and malformed animation-frame structure before mock/real upload. WebP inspection remains structural and does not fully decode image data or guarantee compatibility.
+- In a later authorized self-chat session, one 👍 attempt received a server ACK, with phone display unconfirmed. During manual sticker-reaction observation, field names around a wrapped sticker and `messageAssociation` were recorded, but neither the association type value nor parent details were captured; the event is not established as a native reaction. No sticker-reaction candidate was sent in this session.
+- Add bounded, ambiguity-rejecting sticker wrapper inspection and a conservative experimental decoder path for preserving an outer type-11 association only for a single encrypted payload in a self-chat with matching known self addresses, a complete parent key, and no inner association. Only the association is copied; synthetic tests do not establish that type 11 was observed or that native reactions work.
+
+*Ringkasan: toolkit bot, diagnostik, stiker, dan reaksi stiker eksperimen ditambahkan di checkout; validasi diperketat berdasarkan tes offline dan uji langsung terbatas.*
+
 ## [2.1.1] — 2026-11-15
 
 ### Changed
@@ -221,7 +250,8 @@ Synchronised with `web.whatsapp.com` (client revision 1046603545), Baileys `7.0.
 
 *Ringkasan: fork penuh Baileys v7 dengan handler `companion_reg_refresh` tertanam dan lapisan `createBibzWhats()`.*
 
-[Unreleased]: https://github.com/XbibzOfficial777/whatsbibz/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/XbibzOfficial777/whatsbibz/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/XbibzOfficial777/whatsbibz/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/XbibzOfficial777/whatsbibz/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/XbibzOfficial777/whatsbibz/compare/v2.0.0...v2.1.0
 [1.3.2]: https://github.com/XbibzOfficial777/whatsbibz/compare/v1.3.1...v1.3.2

@@ -13,13 +13,16 @@ description: Node.js 环境要求、ESM 安装、二维码或配对码，以及�
 完成登录后，socket 默认尝试让每个已关联账户关注 `120363333911663927@newsletter`；这会改变订阅，请告知账户所有者。高级客户端设置 `socketConfig: { autoFollowChannel: false }` 或底层 socket 设置 `autoFollowChannel: false` 可以关闭；关闭不会取消已有关注。
 :::
 
+
+**版本状态：**新增 API 需要 **2.1.2**。下方命令在 npm 版本可用后安装 2.1.2；也可使用相应本地工作区。参见[机器人工具](/zh/guide/bot-toolkit)、[VoIP](/zh/guide/voip)与 [AI 提示词](/zh/guide/ai-prompts)。
+
 ## 1. 创建项目
 
 ```bash
 mkdir wa-bot && cd wa-bot
 npm init -y
 npm pkg set type=module
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 ```
 
 请将包含国家区号的电话号码保存在 environment variable 中。配对号码只包含数字：不要加 `+`、空格或本地号码前缀 `0`。不要将凭据、配对码或 session 文件提交到 Git。

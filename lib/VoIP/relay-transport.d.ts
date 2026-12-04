@@ -38,6 +38,8 @@ export type RelayTransportConfig = {
     onTransportMessage: (data: Uint8Array, ip: string, port: number) => void;
     onIceRtt?: (rttMs: number, ip: string, port: number) => void;
     onDiagnostic?: (event: { component: string; code: string }) => void;
+    /** Integer 0–4, default 4; 0 makes one attempt per relay until closeAll, with no idle ICE restart. */
+    maxReconnectAttempts?: number;
     /** @internal Injection for offline tests. */
     loadWrtc?: () => Promise<unknown>;
 };

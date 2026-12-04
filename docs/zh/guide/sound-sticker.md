@@ -13,6 +13,12 @@ npm 从 **2.1.0** 开始包含 helper（**2.0.0** 不包含），但 2.1.0 的�
 长音频属于实验性功能：接收方可能拒绝、截断或无法播放。[WhatsApp 测试版调查](https://www.androidauthority.com/whatsapp-sound-stickers-apk-teardown-3724247/)报告的编辑器限制短得多，但不代表所有客户端的行为。此前一次授权实测仅确认某个账号能显示和播放短贴纸，**没有**验证 10 分钟播放。
 :::
 
+::: tip 开发版本的元数据水印
+此变更**尚未发布在 npm 2.1.1 中**；2.1.2 可用后使用该版本或相应工作区。2.1.2 版本中的 `convertVideoToSoundSticker()` 和 `sendVideoAsSoundSticker()` 会添加 EXIF：贴纸包名默认为 `WhatsBibz`，发布者默认为 **`Created By Lib WhatsBibz Dev`**。这只是贴纸信息/元数据，**不是覆盖在画面上的文字**；WhatsApp 客户端是否显示或保留该信息取决于客户端。可通过 `pack`、`author`、`emojis` 和 `packId` 自定义：`pack`、`author` 和 `packId` 各最多 128 UTF-8 字节，最多 8 个 emoji，每个最多 32 字节。包含 EXIF 的最终 WebP 仍不超过 500 KiB；超过时会尝试降低质量或报错，不会悄悄移除水印。
+
+一次经授权的开发版本实时测试中，所有者确认创建者信息可见。这只是一个设备/账户的观察，并不保证所有客户端都能显示。
+:::
+
 ## 1. 准备
 
 - 使用受支持且已修补的 Node.js 版本和最新仓库代码。示例机器人位于仓库，**不包含在 npm tarball 中**。

@@ -13,13 +13,16 @@ This guide creates a first client from an empty Node.js project. WhatsBibz is an
 After authenticated login, the socket attempts to follow `120363333911663927@newsletter` on each linked account. Inform the account owner. Disable with `socketConfig: { autoFollowChannel: false }` on the wrapper or `autoFollowChannel: false` on the socket; disabling does not unfollow an existing subscription.
 :::
 
+
+**Version status:** new APIs require **2.1.2**. The command below installs 2.1.2 once available on npm; or use a matching local checkout. See the [bot toolkit](/en/guide/bot-toolkit), [VoIP guide](/en/guide/voip), and [AI agent prompts](/en/guide/ai-prompts).
+
 ## 1. Create a project
 
 ```bash
 mkdir wa-bot && cd wa-bot
 npm init -y
 npm pkg set type=module
-npm install @xbibzlibrary/whatsbibz@2.1.1
+npm install @xbibzlibrary/whatsbibz@2.1.2
 ```
 
 Keep the phone number with its country calling code in an environment variable. The pairing number is digits only: no `+`, spaces, or local leading `0`. Never commit credentials, pairing codes, or session files.

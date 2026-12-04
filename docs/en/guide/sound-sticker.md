@@ -13,6 +13,12 @@ The helpers are available since npm **2.1.0** (not **2.0.0**), but 2.1.0 takes a
 Long audio is experimental: recipients may reject, truncate, or fail to play it. A [WhatsApp test-build investigation](https://www.androidauthority.com/whatsapp-sound-stickers-apk-teardown-3724247/) reported much shorter editor limits; it does not establish every client's behavior. An earlier authorized live test confirmed a short sticker displayed and played on one account; it did **not** verify ten-minute playback.
 :::
 
+::: tip Metadata watermark in the development checkout
+This change is **not in npm 2.1.1**; use 2.1.2 when available or a matching checkout. In version 2.1.2, `convertVideoToSoundSticker()` and `sendVideoAsSoundSticker()` add EXIF with pack name `WhatsBibz` and default publisher **`Created By Lib WhatsBibz Dev`**. This is sticker information/metadata, **not text overlaid on the picture**; whether the metadata is shown or retained depends on the WhatsApp client. The `pack`, `author`, `emojis`, and `packId` options can customize it: `pack`, `author`, and `packId` are at most 128 UTF-8 bytes each, with at most 8 emojis of 32 bytes each. The final WebP including EXIF remains within 500 KiB; if needed the encoder tries lower quality or fails rather than silently dropping the watermark.
+
+In one authorized live test of this checkout, the owner confirmed that the creator information was displayed. This is one device/account observation, not a guarantee for all clients.
+:::
+
 ## 1. Prepare
 
 - Use a supported, patched Node.js release and the current repository checkout. The example bot is in the repository, **not** the npm tarball.

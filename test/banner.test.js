@@ -15,7 +15,13 @@ const notty = { isTTY: false };
 
 test('BANNER_TEXT: Small Slant logo and version exactly match package.json', () => {
   const lines = BANNER_TEXT.split('\n');
-  assert.equal(lines.length, 5);
+  assert.equal(lines.length, 9);
+  assert.deepEqual(lines.slice(5), [
+    '  Xbibz Official Technology ID',
+    '  TikTok   : @xbibzofficial',
+    '  Telegram : https://t.me/xbibzofficial',
+    '  GitHub   : https://github.com/XbibzOfficial777',
+  ]);
   assert.ok(BANNER_TEXT.includes('____'), 'memuat glyph khas Small Slant');
   assert.ok(BANNER_TEXT.includes('_ /'), 'memuat glyph miring');
   assert.equal(BANNER_FONT, 'Small Slant');
@@ -120,4 +126,83 @@ test('real offline wrapper and low-level socket print once, and false/env suppre
     assert.equal((result.stderr.match(/WhatsBibz v/g) ?? []).length, count);
     if (count) assert.ok(result.stderr.includes(`WhatsBibz v${packageVersion}`));
   }
+});
+
+test('TTY startup sparkle moves briefly without erasing log lines and then stops', async () => {
+  const { printAutomaticBanner: print } = await import('../lib/BibzWhats/banner.js?tty-sparkle-test');
+  const chunks = [];
+  const stream = { isTTY: true, columns: 80, write: (s) => { chunks.push(s); return true; } };
+  assert.equal(print(undefined, { env: { TERM: 'xterm-256color' }, stream }), true);
+  assert.equal(print(true, { env: {}, stream }), false);
+  assert.equal(chunks.length, 1, 'logo and version are written immediately');
+  assert.ok(stripAnsi(chunks[0]).includes(`WhatsBibz v${packageVersion}`));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(chunks.length, 4, 'one complete banner and three short frames');
+  assert.equal(new Set(chunks.slice(1).map(stripAnsi)).size, 3, 'the sparkle changes position');
+  assert.ok(chunks.every((chunk) => chunk.endsWith('\n')), 'each write is a complete line group');
+  assert.ok(chunks.every((chunk) => !/\x1b\[[0-9;]*[ABCDGJK]/.test(chunk)), 'no cursor movement or erasing');
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(chunks.length, 4, 'animation never runs continuously');
+});
+
+test('startup animation respects non-TTY, accessibility, CI, narrow terminals, and backpressure', async () => {
+  const cases = [
+    [{ TERM: 'xterm', FORCE_COLOR: '1' }, { isTTY: false, columns: 80 }],
+    [{ TERM: 'xterm', NO_COLOR: '1' }, { isTTY: true, columns: 80 }],
+    [{ TERM: 'dumb', FORCE_COLOR: '1' }, { isTTY: true, columns: 80 }],
+    [{ TERM: 'xterm', NO_MOTION: '1' }, { isTTY: true, columns: 80 }],
+    [{ TERM: 'xterm', WHATSBIBZ_BANNER_ANIMATE: '0' }, { isTTY: true, columns: 80 }],
+    [{ TERM: 'xterm', CI: 'true' }, { isTTY: true, columns: 80 }],
+    [{ TERM: 'xterm' }, { isTTY: true, columns: 10 }],
+  ];
+  const results = await Promise.all(cases.map(async ([env, props], i) => {
+    const { printAutomaticBanner: print } = await import(`../lib/BibzWhats/banner.js?no-sparkle-${i}`);
+    const chunks = [];
+    const stream = { ...props, write: (chunk) => { chunks.push(chunk); return true; } };
+    assert.equal(print(undefined, { env, stream }), true);
+    return { chunks, env };
+  }));
+  const { printAutomaticBanner: printSlow } = await import('../lib/BibzWhats/banner.js?slow-sparkle');
+  const slow = [];
+  assert.equal(printSlow(undefined, { env: { TERM: 'xterm' }, stream: { isTTY: true, columns: 80,
+    write: (s) => { slow.push(s); return slow.length < 2; } } }), true);
+  const { printAutomaticBanner: printBroken } = await import('../lib/BibzWhats/banner.js?broken-sparkle');
+  let writes = 0;
+  assert.equal(printBroken(undefined, { env: { TERM: 'xterm' }, stream: { isTTY: true, columns: 80,
+    write: () => { if (++writes > 1) throw new Error('closed'); return true; } } }), true);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  for (const { chunks } of results) assert.equal(chunks.length, 1);
+  assert.ok(!results[1].chunks[0].includes('\x1b['), 'NO_COLOR suppresses ANSI');
+  assert.equal(slow.length, 2, 'stop after the first backpressured frame');
+  assert.equal(writes, 2, 'stop after a stream error');
+});
+
+test('startup animation timers do not keep a short-lived process alive', () => {
+  const code = `
+    import { printAutomaticBanner } from './lib/BibzWhats/banner.js';
+    printAutomaticBanner(true, { env: { TERM: 'xterm' }, stream: { isTTY: true, columns: 80, write() { return true; } } });
+    process.stdout.write('DONE');
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    cwd: process.cwd(), encoding: 'utf8', timeout: 1000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'DONE');
+});
+
+test('asynchronous terminal write errors do not crash and temporary listeners are cleaned up', async () => {
+  const { Writable } = await import('node:stream');
+  const { printAutomaticBanner: print } = await import('../lib/BibzWhats/banner.js?async-terminal-failure');
+  class Broken extends Writable {
+    constructor() { super(); this.isTTY = true; this.columns = 80; this.writes = 0; }
+    _write(_chunk, _encoding, callback) {
+      this.writes++;
+      setTimeout(() => callback(this.writes === 2 ? new Error('synthetic terminal error') : null), 5);
+    }
+  }
+  const stream = new Broken();
+  assert.equal(print(true, { env: { TERM: 'xterm' }, stream }), true);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(stream.writes, 2, 'stop after the failing frame');
+  assert.equal(stream.listenerCount('error'), 0);
 });

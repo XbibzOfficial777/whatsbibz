@@ -85,3 +85,65 @@ test('stopping a backpressured infinite source releases the FFmpeg child and Nod
   assert.equal(child.status, 0, `feeder child failed: ${child.stderr?.slice(-1000)}`);
   assert.match(child.stdout, /FEEDER_STOPPED/);
 });
+
+test('pausing capture preserves the exact finite audio sequence without restarting or rushing', ff, async () => {
+  const baseline = await feed(0.3);
+  const chunks = [], errors = [];
+  let feeder, pauseReached, finished;
+  const paused = new Promise((resolve) => { pauseReached = resolve; });
+  const done = new Promise((resolve) => { finished = resolve; });
+  feeder = new AudioFeeder(16000, 1, 320, (chunk) => {
+    chunks.push(chunk);
+    if (chunks.length === 3) { feeder.pause(); pauseReached(); }
+  }, 'lavfi:sine=frequency=880:sample_rate=16000:duration=0.3', {
+    onError: (e) => errors.push(e.code), onFinished: () => { feeder.stop(); finished(); },
+  });
+  try {
+    feeder.start();
+    await Promise.race([paused, delay(3000, undefined, { ref: false }).then(() => { throw new Error('pause not reached'); })]);
+    await delay(140);
+    assert.equal(chunks.length, 3, 'no audio was consumed while capture was paused');
+    feeder.resume(); feeder.resume();
+    await Promise.race([done, delay(3000, undefined, { ref: false }).then(() => { throw new Error('resume timed out'); })]);
+    assert.deepEqual(errors, []);
+    assert.equal(chunks.length, 15);
+    assert.deepEqual(chunks.map(c => Buffer.from(c.buffer)), baseline.chunks.map(c => Buffer.from(c.buffer)));
+  } finally { feeder.stop(); }
+});
+
+test('intentional post-EOF silence is not reported as decode starvation', ff, async () => {
+  let feeder, resolveFinished;
+  const finished = new Promise(resolve => { resolveFinished = resolve; });
+  feeder = new AudioFeeder(16000, 1, 320, () => {}, 'lavfi:sine=frequency=880:sample_rate=16000:duration=0.12', {
+    onFinished: resolveFinished,
+  });
+  try {
+    feeder.start();
+    await Promise.race([finished, delay(3000, undefined, { ref: false }).then(() => { throw new Error('EOF timeout'); })]);
+    await delay(110);
+    assert.equal(feeder.underflowChunks, 0, 'intentional EOF silence is not a starvation event');
+    assert.ok(feeder.postEofSilenceChunks >= 3);
+  } finally { feeder.stop(); }
+});
+
+const mp3Fixture = spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
+  'sine=frequency=750:sample_rate=44100:duration=0.15', '-c:a', 'libmp3lame', '-f', 'mp3', 'pipe:1'],
+  { timeout: 10_000, maxBuffer: 1024 * 1024 });
+test('explicit MP3 byte mode takes precedence over silence and lavfi source names',
+  { skip: available && mp3Fixture.status === 0 ? false : 'requires FFmpeg with libmp3lame', timeout: 6_000 }, async () => {
+    for (const source of ['silence', 'lavfi:sine=frequency=1:duration=30']) {
+      const frames = [];
+      let feeder;
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { feeder?.stop(); reject(new Error('MP3 source timed out')); }, 2000);
+        feeder = new AudioFeeder(16000, 1, 320, frame => frames.push(frame), source, {
+          inputFormat: 'mp3', inputBytes: mp3Fixture.stdout,
+          onError: e => { clearTimeout(timer); feeder.stop(); reject(e); },
+          onFinished: () => { clearTimeout(timer); feeder.stop(); resolve(); },
+        });
+        feeder.start();
+      });
+      assert.ok(frames.length >= 5 && frames.length < 25, 'plays only the finite MP3 bytes');
+      assert.ok(frames.some(frame => frame.some(value => Math.abs(value) > 0.01)));
+    }
+  });
