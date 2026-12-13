@@ -8,12 +8,14 @@ on:
       - '.github/workflows/docs.yml'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/format-sitemap.mjs'
   pull_request:
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yml'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/format-sitemap.mjs'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history so per-page git dates feed the sitemap <lastmod> values.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
