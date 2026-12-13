@@ -308,6 +308,8 @@ export default defineConfig({
       ['meta', { property: 'og:image', content: `${canonicalSite}/whatsbibz-mark.png` }],
       ['meta', { name: 'twitter:card', content: 'summary' }],
     ]
+    const idLink = links.find(({ lang }) => lang === 'id')
+    if (idLink) head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: `${canonicalSite}${canonicalPath(idLink.file)}` }])
     for (const { lang, file } of links) head.push(['link', { rel: 'alternate', hreflang: lang, href: `${canonicalSite}${canonicalPath(file)}` }])
     return head
   },

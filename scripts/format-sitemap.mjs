@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Reformats the VitePress-generated sitemap into the Cloudflare-style layout:
-// a pretty-printed <urlset> where every <url> carries <loc>, <lastmod>,
-// <changefreq> and <priority> (like https://www.cloudflare.com/sitemap.xml),
-// while preserving the xhtml:link hreflang alternates VitePress emits for the
-// id/en/zh locale mirrors. Runs as a post-build step over docs/.vitepress/dist.
+// Reformats the VitePress-generated sitemap into the exact Cloudflare layout
+// used by https://www.cloudflare.com/sitemap.xml: a pretty-printed <urlset>
+// where every <url> carries <loc>, <lastmod>, <changefreq> and <priority>,
+// followed by an xhtml:link hreflang block with x-default first and then the
+// short locale codes shared with the HTML <head> annotations (id, en, zh-Hans).
+// Runs as a post-build step after "vitepress build docs".
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +18,13 @@ if (!fs.existsSync(sitemapPath)) {
 }
 
 const xml = fs.readFileSync(sitemapPath, 'utf8')
+
+// VitePress derives hreflang values from locale.lang (id-ID, en-US, zh-CN) but
+// the site emits short codes in <head> (id, en, zh-Hans). Normalise to the
+// short set so the sitemap and the HTML annotations agree, matching the
+// hreflang="x-default"/"en"/"es"-style codes Cloudflare uses.
+const HREFLANG = { 'id-ID': 'id', id: 'id', 'en-US': 'en', en: 'en', 'zh-CN': 'zh-Hans', 'zh-Hans': 'zh-Hans' }
+const LOCALE_ORDER = ['id', 'en', 'zh-Hans']
 
 const parseAttrs = (tag) => {
   const attrs = {}
@@ -38,7 +46,7 @@ for (const blockMatch of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
   for (const linkMatch of block.matchAll(/<xhtml:link\s+([^>]*?)\/>/g)) {
     const attrs = parseAttrs(linkMatch[1])
     if (attrs.hreflang && attrs.href) {
-      links.push({ hreflang: attrs.hreflang, href: attrs.href })
+      links.push({ hreflang: HREFLANG[attrs.hreflang] ?? attrs.hreflang, href: attrs.href })
     }
   }
   entries.push({ loc, lastmod, links })
@@ -105,10 +113,17 @@ entries.sort((a, b) => {
 
 const lines = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  '<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="https://www.w3.org/1999/xhtml">',
 ]
 for (const entry of entries) {
   const { changefreq, priority } = pageMeta(entry.loc)
+  const orderedLinks = [...entry.links].sort((a, b) => {
+    const rankA = LOCALE_ORDER.indexOf(a.hreflang)
+    const rankB = LOCALE_ORDER.indexOf(b.hreflang)
+    return (rankA === -1 ? 99 : rankA) - (rankB === -1 ? 99 : rankB)
+  })
+  const idLink = entry.links.find((link) => link.hreflang === 'id')
+  const defaultHref = idLink ? idLink.href : entry.loc
   lines.push('  <url>')
   lines.push(`    <loc>${entry.loc}</loc>`)
   if (entry.lastmod) {
@@ -116,8 +131,9 @@ for (const entry of entries) {
   }
   lines.push(`    <changefreq>${changefreq}</changefreq>`)
   lines.push(`    <priority>${priority}</priority>`)
-  for (const link of entry.links) {
-    lines.push(`    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${link.href}"/>`)
+  lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${defaultHref}" />`)
+  for (const link of orderedLinks) {
+    lines.push(`    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${link.href}" />`)
   }
   lines.push('  </url>')
 }

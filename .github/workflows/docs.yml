@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/format-sitemap.mjs'
+      - 'scripts/generate-ai-files.mjs'
   pull_request:
     paths:
       - 'docs/**'
@@ -16,6 +17,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/format-sitemap.mjs'
+      - 'scripts/generate-ai-files.mjs'
   workflow_dispatch:
 
 permissions:

@@ -44,7 +44,7 @@
     "test:live": "BIBZ_LIVE=1 node --test test/identity-live.test.js",
     "prepublishOnly": "npm test && node scripts/check.js",
     "docs:dev": "vitepress dev docs --host 0.0.0.0",
-    "docs:build": "vitepress build docs && node scripts/format-sitemap.mjs",
+    "docs:build": "vitepress build docs && node scripts/format-sitemap.mjs && node scripts/generate-ai-files.mjs",
     "docs:preview": "vitepress preview docs --host 0.0.0.0"
   },
   "keywords": [
