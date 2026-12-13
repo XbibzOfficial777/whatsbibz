@@ -53,6 +53,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/.vitepress/dist
+          # v4+ drops dot-paths from the Pages artifact by default, which would
+          # 404 the /.well-known/agents.json + /.well-known/agent.json files.
+          include-hidden-files: true
 
   deploy:
     name: Deploy documentation
