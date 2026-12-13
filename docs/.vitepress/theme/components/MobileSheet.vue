@@ -11,6 +11,7 @@ const { theme, site, localeIndex } = useData()
 const route = useRoute()
 const sections = computed(() => Array.isArray(theme.value.sidebar) ? theme.value.sidebar : [])
 const contactHref = computed(() => withBase(`${localeIndex.value === 'root' ? '' : `/${localeIndex.value}`}/contact`))
+const infoHref = computed(() => withBase(`${localeIndex.value === 'root' ? '' : `/${localeIndex.value}`}/info`))
 const allLanguages = computed(() => Object.entries(site.value.locales).map(([key, locale]) => ({
   key,
   label: locale.label,
@@ -26,6 +27,7 @@ type MobileCopy = {
   close: string
   nav: string
   quick: string
+  info: string
   contact: string
   npm: string
   language: string
@@ -33,12 +35,12 @@ type MobileCopy = {
   repository: string
 }
 const defaultCopy: MobileCopy = {
-  trigger: 'Open navigation', title: 'Navigation', description: 'Choose a guide or reference page.', close: 'Close navigation', nav: 'Documentation navigation', quick: 'Quick links', contact: 'Contact the developer', npm: 'View package on npm', language: 'Language', current: 'Current', repository: 'Open the GitHub repository',
+  trigger: 'Open navigation', title: 'Navigation', description: 'Choose a guide or reference page.', close: 'Close navigation', nav: 'Documentation navigation', quick: 'Quick links', info: 'Daily info', contact: 'Contact the developer', npm: 'View package on npm', language: 'Language', current: 'Current', repository: 'Open the GitHub repository',
 }
 const copyByLocale: Record<string, MobileCopy> = {
-  root: { trigger: 'Buka navigasi', title: 'Navigasi', description: 'Pilih panduan atau referensi.', close: 'Tutup navigasi', nav: 'Navigasi dokumentasi', quick: 'Akses cepat', contact: 'Kontak developer', npm: 'Lihat paket di npm', language: 'Bahasa', current: 'Saat ini', repository: 'Buka repository di GitHub' },
+  root: { trigger: 'Buka navigasi', title: 'Navigasi', description: 'Pilih panduan atau referensi.', close: 'Tutup navigasi', nav: 'Navigasi dokumentasi', quick: 'Akses cepat', info: 'Informasi harian', contact: 'Kontak developer', npm: 'Lihat paket di npm', language: 'Bahasa', current: 'Saat ini', repository: 'Buka repository di GitHub' },
   en: defaultCopy,
-  zh: { trigger: '打开导航', title: '站点导航', description: '选择指南或参考文档。', close: '关闭导航', nav: '文档导航', quick: '快速访问', contact: '联系开发者', npm: '查看 npm 软件包', language: '语言', current: '当前', repository: '打开 GitHub 仓库' },
+  zh: { trigger: '打开导航', title: '站点导航', description: '选择指南或参考文档。', close: '关闭导航', nav: '文档导航', quick: '快速访问', info: '每日信息', contact: '联系开发者', npm: '查看 npm 软件包', language: '语言', current: '当前', repository: '打开 GitHub 仓库' },
 }
 const copy = computed(() => copyByLocale[localeIndex.value] || defaultCopy)
 
@@ -78,6 +80,9 @@ watch(() => route.path, () => { open.value = false })
             <p class="ww-mobile-label">{{ copy.quick }}</p>
             <a class="ww-mobile-link" :href="contactHref" @click="open = false">
               <span>{{ copy.contact }}</span><ArrowUpRight :size="15" />
+            </a>
+            <a class="ww-mobile-link" :href="infoHref" @click="open = false">
+              <span>{{ copy.info }}</span><ArrowUpRight :size="15" />
             </a>
             <a class="ww-mobile-link" :href="projectLinks.npm" target="_blank" rel="noopener noreferrer" @click="open = false">
               <span>{{ copy.npm }}</span><ArrowUpRight :size="15" />

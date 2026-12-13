@@ -218,3 +218,50 @@ html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
   .doc-locale-label, .doc-locale-chevron { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .doc-locale-trigger { transition: none; } }
+
+/* ===== Daily info panels (/info): Tanggal | Jadwal Imsak | Cuaca — three separate cards ===== */
+.ww-daily-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 24px 0; align-items: stretch; }
+.ww-panel { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--vp-c-divider); border-radius: 16px; background: var(--vp-c-bg-soft); padding: 18px; }
+.ww-panel-head { display: flex; align-items: center; gap: 12px; }
+.ww-panel-heading { display: grid; gap: 2px; }
+.ww-panel-title { font-size: 13px; font-weight: 700; }
+.ww-panel-sub { color: var(--vp-c-text-2); font-size: 12px; }
+.ww-panel-body { display: grid; gap: 10px; }
+.ww-panel-note { color: var(--vp-c-text-3); font-size: 11px; line-height: 1.6; margin: 0; }
+.ww-daily-big { font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0; }
+.ww-daily-hijri { display: flex; align-items: center; gap: 6px; color: var(--vp-c-text-2); font-size: 13px; margin: 0; }
+.ww-daily-count { display: grid; gap: 3px; border: 1px solid var(--vp-c-divider); border-radius: 12px; background: var(--background); padding: 12px; }
+.ww-daily-count.is-lebaran { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+.ww-daily-count-label { display: flex; align-items: center; gap: 6px; color: var(--vp-c-text-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.ww-daily-count strong { font-size: 15px; }
+.ww-daily-count-sub { color: var(--vp-c-text-2); font-size: 12px; }
+.ww-prayer-list { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.ww-prayer-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; font-size: 13px; }
+.ww-prayer-row.is-accent { background: var(--vp-c-brand-soft); }
+.ww-prayer-row.is-muted { opacity: 0.72; }
+.ww-prayer-row.is-next { outline: 1px solid var(--vp-c-brand-1); }
+.ww-prayer-name { flex: 1; }
+.ww-prayer-badge { color: var(--vp-c-brand-1); font-size: 11px; font-weight: 700; }
+.ww-prayer-time { font-variant-numeric: tabular-nums; font-size: 13px; }
+.ww-weather-now { display: flex; align-items: center; gap: 14px; }
+.ww-weather-icon { color: var(--vp-c-brand-1); }
+.ww-weather-cond { color: var(--vp-c-text-2); font-size: 13px; margin: 0; }
+.ww-chip-row { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.ww-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); padding: 4px 10px; font-size: 11px; color: var(--vp-c-text-2); }
+.ww-loc { display: grid; gap: 8px; border: 1px dashed var(--vp-c-divider); border-radius: 12px; padding: 10px; }
+.ww-loc-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.ww-loc-pin { color: var(--vp-c-brand-1); }
+.ww-loc-name { font-weight: 700; }
+.ww-loc-source { color: var(--vp-c-text-3); font-size: 11px; }
+.ww-loc-note { display: flex; align-items: center; gap: 6px; color: var(--vp-c-text-3); font-size: 11px; margin: 0; }
+.ww-loc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ww-loc-btn { height: 28px; padding: 0 10px; font-size: 12px; }
+.ww-loc-search { display: grid; gap: 6px; }
+.ww-loc-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--foreground); padding: 7px 10px; font-size: 12px; }
+.ww-loc-results { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.ww-loc-result { display: grid; gap: 1px; width: 100%; text-align: start; border: 1px solid var(--border); border-radius: 10px; background: var(--background); padding: 7px 10px; cursor: pointer; font-size: 12px; color: var(--foreground); }
+.ww-loc-result:hover { border-color: var(--vp-c-brand-1); }
+.ww-loc-result small { color: var(--vp-c-text-3); }
+.ww-spin { animation: ww-spin 1s linear infinite; }
+@keyframes ww-spin { to { transform: rotate(360deg); } }
+@media (max-width: 1080px) { .ww-daily-grid { grid-template-columns: 1fr; } }
