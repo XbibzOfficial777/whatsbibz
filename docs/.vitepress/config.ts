@@ -331,9 +331,6 @@ export default defineConfig({
   head: [
     ['meta', { name: 'theme-color', content: '#08090A' }],
     ['link', { rel: 'icon', type: 'image/x-icon', href: faviconSrc }],
-    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
-    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap' }],
   ],
   markdown: {
     lineNumbers: true,
