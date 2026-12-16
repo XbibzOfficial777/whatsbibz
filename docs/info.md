@@ -1,17 +1,6 @@
 ---
 title: Informasi Harian
 description: Tanggal Masehi dan Hijriah, hitung mundur Ramadan, dan cuaca akurat untuk desa Anda — di satu halaman.
-head:
-  - - link
-    - rel: preconnect
-      href: https://fonts.googleapis.com
-  - - link
-    - rel: preconnect
-      href: https://fonts.gstatic.com
-      crossorigin: ''
-  - - link
-    - rel: stylesheet
-      href: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
 ---
 
 <div class="ww-ld-stage">

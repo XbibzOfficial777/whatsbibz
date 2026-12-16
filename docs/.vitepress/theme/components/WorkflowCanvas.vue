@@ -519,20 +519,20 @@ function chooseNode(node: FlowNode) {
 
 <style scoped>
 .wf-shell {
-  --wf-panel: #f8fafc;
-  --wf-card: #ffffff;
-  --wf-border: #dbe4ec;
-  --wf-text: #172b3a;
-  --wf-muted: #647687;
-  --wf-line: #93a4b5;
-  --wf-focus: #13786c;
+  --wf-panel: #08090A;
+  --wf-card: #0F1011;
+  --wf-border: rgba(255, 255, 255, 0.08);
+  --wf-text: #F7F8F8;
+  --wf-muted: #8A8F98;
+  --wf-line: #62666D;
+  --wf-focus: #5E6AD2;
   margin: 1.5rem 0 2rem;
   overflow: hidden;
   border: 1px solid var(--wf-border);
-  border-radius: 20px;
+  border-radius: 8px;
   background: var(--wf-panel);
   color: var(--wf-text);
-  box-shadow: 0 18px 48px rgba(16, 42, 57, .07);
+  box-shadow: rgba(0, 0, 0, 0.1) 0 4px 4px;
 }
 .wf-header {
   display: flex;
@@ -545,7 +545,7 @@ function chooseNode(node: FlowNode) {
 .wf-eyebrow {
   display: inline-block;
   margin-bottom: .35rem;
-  color: #14786c;
+  color: #5E6AD2;
   font-size: .7rem;
   font-weight: 750;
   letter-spacing: .12em;
@@ -585,7 +585,7 @@ function chooseNode(node: FlowNode) {
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease, transform .15s ease;
 }
-.wf-toolbar button:hover { border-color: #80aaa5; background: #eff8f6; }
+.wf-toolbar button:hover { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.05); }
 .wf-toolbar button:active { transform: translateY(1px); }
 .wf-toolbar button:focus-visible { outline: 3px solid rgba(19,120,108,.28); outline-offset: 2px; }
 .wf-toolbar svg {
@@ -606,10 +606,10 @@ function chooseNode(node: FlowNode) {
   border: 1px solid var(--wf-border);
   border-radius: 15px;
   background-color: var(--wf-card);
-  background-image: radial-gradient(#c9d5df 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-position: 9px 9px;
   background-size: 19px 19px;
-  scrollbar-color: #aab8c5 transparent;
+  scrollbar-color: #3E3E44 transparent;
 }
 .wf-svg {
   display: block;
@@ -643,16 +643,16 @@ function chooseNode(node: FlowNode) {
   vector-effect: non-scaling-stroke;
 }
 .wf-node:hover .wf-node-card,
-.wf-node:focus-visible .wf-node-card { stroke: #8aa9a7; }
+.wf-node:focus-visible .wf-node-card { stroke: #5E6AD2; }
 .wf-node.is-active .wf-node-card { stroke: var(--wf-focus); stroke-width: 2.5; filter: drop-shadow(0 7px 12px rgba(19, 120, 108, .18)); }
 .wf-node-accent { fill: currentColor; }
-.wf-node--teal { color: #13786c; }
-.wf-node--blue { color: #3975c5; }
-.wf-node--violet { color: #7660bd; }
-.wf-node--amber { color: #bb7a21; }
-.wf-node--green { color: #25845d; }
-.wf-node--slate { color: #607385; }
-.wf-node--rose { color: #c04e62; }
+.wf-node--teal { color: #29A08C; }
+.wf-node--blue { color: #5B8DEF; }
+.wf-node--violet { color: #9E7BE8; }
+.wf-node--amber { color: #D99A2B; }
+.wf-node--green { color: #2FA36B; }
+.wf-node--slate { color: #8A8F98; }
+.wf-node--rose { color: #D86075; }
 .wf-node-title { fill: var(--wf-text); font-size: 15px; font-weight: 720; pointer-events: none; }
 .wf-node-subtitle { fill: var(--wf-muted); font-size: 11.5px; font-weight: 550; pointer-events: none; }
 .wf-footer {
@@ -661,7 +661,7 @@ function chooseNode(node: FlowNode) {
   gap: .35rem 1rem;
   padding: .9rem 1.25rem 1.05rem;
 }
-.wf-selected-label { color: #14786c; font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.wf-selected-label { color: #5E6AD2; font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .wf-selected-copy { display: flex; flex-direction: column; gap: .15rem; font-size: .86rem; line-height: 1.5; }
 .wf-selected-copy strong { color: var(--wf-text); font-weight: 700; }
 .wf-selected-copy span, .wf-empty { color: var(--wf-muted); }

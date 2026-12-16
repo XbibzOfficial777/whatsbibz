@@ -1,17 +1,6 @@
 ---
 title: Daily Information
 description: Today's Gregorian and Hijri dates, the Ramadan countdown, and village-accurate weather — on one page.
-head:
-  - - link
-    - rel: preconnect
-      href: https://fonts.googleapis.com
-  - - link
-    - rel: preconnect
-      href: https://fonts.gstatic.com
-      crossorigin: ''
-  - - link
-    - rel: stylesheet
-      href: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
 ---
 
 <div class="ww-ld-stage">
