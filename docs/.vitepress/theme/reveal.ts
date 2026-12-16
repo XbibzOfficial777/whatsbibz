@@ -1,7 +1,7 @@
 // Scroll reveal: fade + rise as content enters the viewport.
 // Progressive enhancement — elements only get [data-reveal] via JS, so
 // content stays visible without JavaScript. Honors prefers-reduced-motion.
-const SELECTOR = '.VPFeature, .ww-card, .ww-step, .ww-note, .ww-ld-stage, .ww-ld-card, .vp-doc .custom-block, .vp-doc table'
+const SELECTOR = '.VPFeature, .ww-card, .ww-step, .ww-note, .vp-doc .custom-block, .vp-doc table'
 
 let observer: IntersectionObserver | null = null
 
