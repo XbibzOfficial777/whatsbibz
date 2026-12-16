@@ -304,7 +304,9 @@ html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
 
 /* --- Mobile sheet --- */
 .ww-mobile-trigger { display: none; margin-left: 8px; border-radius: 6px !important; }
-.ww-mobile-overlay { position: fixed; z-index: 99; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(3px); animation: ww-fade .3s ease backwards; }
+.ww-mobile-overlay { position: fixed; z-index: 99; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(3px); }
+.ww-mobile-overlay[data-state="open"] { animation: ww-fade .3s ease; }
+.ww-mobile-content[data-state="open"] { animation: ww-sheet-in .42s cubic-bezier(.16, 1, .3, 1); }
 .ww-mobile-content {
   position: fixed;
   z-index: 100;
@@ -320,7 +322,7 @@ html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
   color: #F7F8F8;
   box-shadow: rgba(0, 0, 0, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.1) 0 4px 4px;
   outline: none;
-  animation: ww-sheet-in .42s cubic-bezier(.16, 1, .3, 1) backwards;
+  
 }
 .ww-mobile-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 .ww-mobile-title { font-size: 15px; font-weight: 510; line-height: 24px; letter-spacing: 0; }
@@ -411,6 +413,7 @@ html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
 @media (max-width: 1024px) {
   .VPNavBarMenu { display: none !important; }
   .ww-mobile-trigger { display: inline-flex; }
+  .VPNavBar .content-body { padding-right: 16px; }
 }
 @media (max-width: 767px) {
   .VPNavBarHamburger { display: none !important; }
@@ -595,7 +598,8 @@ html { scroll-padding-top: 88px; }
 .ww-mobile-close:hover { transform: rotate(90deg); }
 
 /* Locale menu */
-.doc-locale-menu { transform-origin: top right; animation: ww-pop .26s cubic-bezier(.16, 1, .3, 1) backwards; }
+.doc-locale-menu { transform-origin: top right; }
+.doc-locale-menu[data-state="open"] { animation: ww-pop .26s cubic-bezier(.16, 1, .3, 1); }
 .doc-locale-chevron { transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
 .doc-locale-trigger[data-state='open'] .doc-locale-chevron { transform: rotate(180deg); }
 
