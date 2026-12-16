@@ -1,17 +1,33 @@
-# Informasi Harian
+---
+title: Informasi Harian
+description: Tanggal Masehi dan Hijriah, hitung mundur Ramadan, dan cuaca akurat untuk desa Anda — di satu halaman.
+head:
+  - - link
+    - rel: preconnect
+      href: https://fonts.googleapis.com
+  - - link
+    - rel: preconnect
+      href: https://fonts.gstatic.com
+      crossorigin: ''
+  - - link
+    - rel: stylesheet
+      href: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
+---
 
-Tanggal (Masehi + Hijriah), jadwal imsak dan sholat, serta cuaca hari ini untuk **desa/kelurahan Anda saat ini** — tiga panel terpisah yang memakai lokasi perangkat Anda (dengan fallback Surabaya dan pencarian lokasi manual).
-
-<div class="ww-daily-grid">
+<div class="ww-ld-stage">
+<h1 class="ww-ld-title">Informasi Harian</h1>
+<p class="ww-ld-lead">Tanggal hari ini lengkap dengan hitung mundur Ramadan, plus cuaca untuk desa Anda saat ini.</p>
+<div class="ww-ld-grid">
 <DatePanel />
-<ImsakPanel />
 <WeatherPanel />
 </div>
-
-| Panel | Data | Sumber |
-| --- | --- | --- |
-| Tanggal | Masehi, Hijriah, hitung mundur 1 Ramadan / 1 Syawal (Idulfitri) | Kalender bawaan browser (`Intl`, `islamic-umalqura`) |
-| Jadwal Imsak | Imsak, Subuh, Terbit, Dzuhur, Ashar, Maghrib (berbuka), Isya | [Aladhan](https://aladhan.com) metode **Kemenag RI** (Subuh 20°, Isya 18°) |
-| Cuaca Hari Ini | Suhu, kondisi, kelembapan, angin, peluang hujan | [Open-Meteo](https://open-meteo.com) resolusi ~1 km + nama desa via reverse-geocoding |
-
-> Izinkan akses lokasi saat diminta agar jadwal imsak dan cuaca mengikuti **desa/kelurahan tempat Anda berada sekarang**. Jika izin ditolak, data memakai lokasi bawaan Surabaya — gunakan tombol "Pakai lokasi perangkat" atau cari lokasi secara manual untuk menggantinya.
+<h2 class="ww-ld-h2">Sumber data</h2>
+<table class="ww-ld-table">
+<thead><tr><th>Panel</th><th>Sumber</th><th>Catatan</th></tr></thead>
+<tbody>
+<tr><td>Tanggal</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl">Kalender browser (Intl)</a></td><td>Masehi &amp; Hijriah; Hijriah bisa ±1 hari dari penetapan resmi Kemenag</td></tr>
+<tr><td>Cuaca</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td><td>Resolusi sekitar 1 km (setingkat desa/kelurahan)</td></tr>
+</tbody>
+</table>
+<p class="ww-ld-note">Data diperbarui setiap kali halaman dibuka. Cuaca memakai lokasi perangkat Anda secara otomatis; jika tidak tersedia, data memakai lokasi Surabaya.</p>
+</div>

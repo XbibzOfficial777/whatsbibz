@@ -1,17 +1,33 @@
-# 每日信息
+---
+title: 每日信息
+description: 公历与希吉来历日期、斋月倒计时，以及精确到当前村庄的天气 — 汇总在一个页面。
+head:
+  - - link
+    - rel: preconnect
+      href: https://fonts.googleapis.com
+  - - link
+    - rel: preconnect
+      href: https://fonts.gstatic.com
+      crossorigin: ''
+  - - link
+    - rel: stylesheet
+      href: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
+---
 
-今天的日期（公历 + 希吉来历）、开斋与礼拜时间表，以及**您当前所在村庄**的今日天气 — 三个独立面板，使用设备定位（默认回退到泗水，并支持手动搜索位置）。
-
-<div class="ww-daily-grid">
+<div class="ww-ld-stage">
+<h1 class="ww-ld-title">每日信息</h1>
+<p class="ww-ld-lead">今天的日期与斋月倒计时，外加精确到当前村庄的天气。</p>
+<div class="ww-ld-grid">
 <DatePanel />
-<ImsakPanel />
 <WeatherPanel />
 </div>
-
-| 面板 | 数据 | 来源 |
-| --- | --- | --- |
-| 日期 | 公历、希吉来历、斋月1日 / 开斋节倒计时 | 浏览器内置日历（`Intl`，`islamic-umalqura`） |
-| 开斋时间表 | 封斋 (Imsak)、晨礼、日出、晌礼、晡礼、昏礼（开斋）、宵礼 | [Aladhan](https://aladhan.com) 印尼**宗教部 (Kemenag)** 方法（晨礼 20°，宵礼 18°） |
-| 今日天气 | 温度、天气状况、湿度、风速、降雨概率 | [Open-Meteo](https://open-meteo.com) 约 1 公里分辨率 + 逆地理编码获取村庄名称 |
-
-> 请在提示时允许定位，以便时间表和天气跟随**您当前所在的村庄**。若拒绝授权，数据将回退到泗水 — 可点击"使用设备定位"或手动搜索位置进行更改。
+<h2 class="ww-ld-h2">数据来源</h2>
+<table class="ww-ld-table">
+<thead><tr><th>面板</th><th>来源</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>日期</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl">浏览器日历（Intl）</a></td><td>公历与希吉来历；希吉来历可能与官方宣布相差 ±1 天</td></tr>
+<tr><td>天气</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td><td>约 1 公里分辨率（村级精度）</td></tr>
+</tbody>
+</table>
+<p class="ww-ld-note">每次打开页面都会刷新数据。天气会自动使用您的设备位置；若不可用，则使用泗水的位置。</p>
+</div>

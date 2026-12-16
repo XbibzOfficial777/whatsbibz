@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
 import {
-  Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets,
-  Loader2, Snowflake, SunMedium, Thermometer, Umbrella, Wind,
+  Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Loader2,
+  Snowflake, SunMedium, Umbrella,
 } from '@lucide/vue'
-import { useDailyLocation } from '../../lib/use-daily-location'
-import LocationControls from './LocationControls.vue'
 
 const { localeIndex } = useData()
-const { place, ensureAutoLocation } = useDailyLocation()
 
 const copy = computed(() => ({
   root: {
@@ -45,6 +42,9 @@ type WeatherState = {
   code: number
 }
 
+const FALLBACK = { latitude: -7.2575, longitude: 112.7521, name: 'Surabaya' }
+
+const placeName = ref('')
 const weather = ref<WeatherState | null>(null)
 const failed = ref(false)
 
@@ -64,10 +64,9 @@ const wmoInfo = (code: number) => {
 const current = computed(() => (weather.value ? wmoInfo(weather.value.code) : null))
 const conditionText = computed(() => (current.value ? current.value.label[localeIndex.value === 'root' ? 'root' : localeIndex.value] || current.value.label.en : ''))
 
-const load = async () => {
+const load = async (latitude: number, longitude: number) => {
   failed.value = false
   weather.value = null
-  const { latitude, longitude } = place.value
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=1`
   try {
     const res = await fetch(url)
@@ -91,46 +90,79 @@ const load = async () => {
   }
 }
 
-watch(() => [place.value.latitude, place.value.longitude], () => {
-  void load()
-})
+// Place caption only (desa/kelurahan) — no location controls, no search.
+const reversePlaceName = async (latitude: number, longitude: number): Promise<string> => {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=id`)
+    if (!res.ok) {
+      throw new Error(`reverse geocode ${res.status}`)
+    }
+    const data = await res.json()
+    const label = data.locality || data.city || ''
+    const detail = data.city && data.city !== label ? data.city : (data.principalSubdivision ?? '')
+    return [label, detail].filter(Boolean).join(', ')
+  } catch {
+    return ''
+  }
+}
+
+const useCoords = async (latitude: number, longitude: number, name: string) => {
+  placeName.value = name || placeName.value
+  void load(latitude, longitude)
+  const named = await reversePlaceName(latitude, longitude)
+  if (named) {
+    placeName.value = named
+  }
+}
 
 onMounted(() => {
-  ensureAutoLocation()
-  void load()
+  // Silent location: village-accurate weather without any visible location UI.
+  // Surabaya fallback when the browser cannot provide a position.
+  void load(FALLBACK.latitude, FALLBACK.longitude)
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+    placeName.value = FALLBACK.name
+    return
+  }
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      void useCoords(position.coords.latitude, position.coords.longitude, '')
+    },
+    () => {
+      placeName.value = FALLBACK.name
+    },
+    { enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 },
+  )
 })
 </script>
 
 <template>
-  <section class="ww-panel" data-panel="weather">
-    <header class="ww-panel-head">
-      <span class="ww-card-icon"><CloudSun :size="18" /></span>
-      <span class="ww-panel-heading">
-        <strong class="ww-panel-title">{{ copy.title }}</strong>
-        <span class="ww-panel-sub">{{ copy.sub }}</span>
+  <section class="ww-ld-card" data-panel="weather">
+    <header class="ww-ld-card-head">
+      <span class="ww-ld-icon"><component :is="current?.icon ?? CloudSun" :size="18" /></span>
+      <span class="ww-ld-card-heading">
+        <strong class="ww-ld-card-title">{{ copy.title }}</strong>
+        <span class="ww-ld-card-sub">{{ placeName || copy.sub }}</span>
       </span>
     </header>
-    <div class="ww-panel-body">
-      <LocationControls />
-      <p v-if="failed" class="ww-panel-note">{{ copy.failed }}</p>
-      <p v-else-if="!weather" class="ww-panel-note"><Loader2 :size="12" class="ww-spin" /> {{ copy.loading }}</p>
-      <template v-else-if="current">
-        <div class="ww-weather-now">
-          <component :is="current.icon" :size="40" class="ww-weather-icon" />
-          <div>
-            <p class="ww-daily-big">{{ weather.temperature }}°C</p>
-            <p class="ww-weather-cond">{{ conditionText }}</p>
-          </div>
+    <div class="ww-ld-card-body">
+      <p v-if="failed" class="ww-ld-error">{{ copy.failed }}</p>
+      <template v-else-if="weather">
+        <div class="ww-ld-hero">
+          <span class="ww-ld-hero-value">{{ weather.temperature }}°</span>
+          <span class="ww-ld-hero-side">
+            <span class="ww-ld-chip">{{ conditionText }}</span>
+            <span class="ww-ld-hero-range">{{ copy.range }} {{ weather.min }}° – {{ weather.max }}°</span>
+          </span>
         </div>
-        <ul class="ww-chip-row">
-          <li class="ww-chip"><Thermometer :size="12" /> {{ copy.feels }} {{ weather.apparent }}°</li>
-          <li class="ww-chip"><Droplets :size="12" /> {{ copy.humidity }} {{ weather.humidity }}%</li>
-          <li class="ww-chip"><Wind :size="12" /> {{ copy.wind }} {{ weather.wind }} km/j</li>
-          <li class="ww-chip"><Umbrella :size="12" /> {{ copy.rain }} {{ weather.rainChance }}%</li>
-          <li class="ww-chip">{{ copy.range }} {{ weather.min }}° – {{ weather.max }}°</li>
-        </ul>
-        <p class="ww-panel-note">{{ copy.note }}</p>
+        <dl class="ww-ld-stats">
+          <div class="ww-ld-stat"><dt>{{ copy.feels }}</dt><dd>{{ weather.apparent }}°</dd></div>
+          <div class="ww-ld-stat"><dt>{{ copy.humidity }}</dt><dd>{{ weather.humidity }}%</dd></div>
+          <div class="ww-ld-stat"><dt>{{ copy.wind }}</dt><dd>{{ weather.wind }} km/h</dd></div>
+          <div class="ww-ld-stat"><dt>{{ copy.rain }}</dt><dd>{{ weather.rainChance }}%</dd></div>
+        </dl>
       </template>
+      <p v-else class="ww-ld-loading"><Loader2 :size="14" class="ww-ld-spin" />{{ copy.loading }}</p>
+      <p class="ww-ld-note">{{ copy.note }}</p>
     </div>
   </section>
 </template>

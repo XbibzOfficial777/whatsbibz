@@ -115,26 +115,24 @@ const headline = computed(() => {
 </script>
 
 <template>
-  <section class="ww-panel" data-panel="date">
-    <header class="ww-panel-head">
-      <span class="ww-card-icon"><CalendarDays :size="18" /></span>
-      <span class="ww-panel-heading">
-        <strong class="ww-panel-title">{{ copy.title }}</strong>
-        <span class="ww-panel-sub">{{ copy.sub }}</span>
+  <section class="ww-ld-card" data-panel="date">
+    <header class="ww-ld-card-head">
+      <span class="ww-ld-icon"><CalendarDays :size="18" /></span>
+      <span class="ww-ld-card-heading">
+        <strong class="ww-ld-card-title">{{ copy.title }}</strong>
+        <span class="ww-ld-card-sub">{{ copy.sub }}</span>
       </span>
     </header>
-    <div class="ww-panel-body">
-      <p class="ww-daily-big">{{ masehiText || '…' }}</p>
-      <p class="ww-daily-hijri"><Moon :size="14" /> {{ hijriText || '…' }}</p>
-      <div class="ww-daily-count" :class="{ 'is-lebaran': phase === 'lebaran' }">
-        <span class="ww-daily-count-label"><PartyPopper v-if="phase === 'lebaran'" :size="14" /><template v-else>{{ copy.countdown }}</template></span>
-        <strong>{{ headline || '…' }}</strong>
-        <span v-if="phase === 'to-syawal' && ready" class="ww-daily-count-sub">
-          {{ copy.ramadanDay(ramadanDay) }} · {{ targetText }}
-        </span>
-        <span v-else-if="phase === 'to-ramadan' && ready" class="ww-daily-count-sub">{{ targetText }}</span>
+    <div class="ww-ld-card-body">
+      <p class="ww-ld-date">{{ masehiText || '…' }}</p>
+      <p class="ww-ld-hijri"><Moon :size="14" />{{ hijriText || '…' }}</p>
+      <div class="ww-ld-count" :class="{ 'is-lebaran': phase === 'lebaran' }">
+        <span class="ww-ld-chip"><PartyPopper v-if="phase === 'lebaran'" :size="13" /><template v-else>{{ copy.countdown }}</template></span>
+        <strong class="ww-ld-count-line">{{ headline || '…' }}</strong>
+        <span v-if="phase === 'to-syawal' && ready" class="ww-ld-count-sub">{{ copy.ramadanDay(ramadanDay) }} · {{ targetText }}</span>
+        <span v-else-if="phase === 'to-ramadan' && ready" class="ww-ld-count-sub">{{ targetText }}</span>
       </div>
-      <p class="ww-panel-note">{{ copy.note }}</p>
+      <p class="ww-ld-note">{{ copy.note }}</p>
     </div>
   </section>
 </template>

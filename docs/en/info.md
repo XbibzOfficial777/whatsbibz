@@ -1,17 +1,33 @@
-# Daily Information
+---
+title: Daily Information
+description: Today's Gregorian and Hijri dates, the Ramadan countdown, and village-accurate weather — on one page.
+head:
+  - - link
+    - rel: preconnect
+      href: https://fonts.googleapis.com
+  - - link
+    - rel: preconnect
+      href: https://fonts.gstatic.com
+      crossorigin: ''
+  - - link
+    - rel: stylesheet
+      href: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
+---
 
-Today's date (Gregorian + Hijri), the imsak and prayer schedule, and today's weather for **your current village** — three separate panels that use your device location (with a Surabaya fallback and manual location search).
-
-<div class="ww-daily-grid">
+<div class="ww-ld-stage">
+<h1 class="ww-ld-title">Daily Information</h1>
+<p class="ww-ld-lead">Today's date with the Ramadan countdown, plus weather accurate to your current village.</p>
+<div class="ww-ld-grid">
 <DatePanel />
-<ImsakPanel />
 <WeatherPanel />
 </div>
-
-| Panel | Data | Source |
-| --- | --- | --- |
-| Date | Gregorian, Hijri, countdown to 1 Ramadan / 1 Syawal (Eid al-Fitr) | Built-in browser calendar (`Intl`, `islamic-umalqura`) |
-| Imsak schedule | Imsak, Fajr, Sunrise, Dhuhr, Asr, Maghrib (iftar), Isha | [Aladhan](https://aladhan.com), Indonesian **Kemenag** method (Fajr 20°, Isha 18°) |
-| Today's weather | Temperature, condition, humidity, wind, rain chance | [Open-Meteo](https://open-meteo.com) at ~1 km resolution + village name via reverse geocoding |
-
-> Allow location access when prompted so the imsak schedule and weather follow **the village you are in right now**. If permission is denied, the data falls back to Surabaya — use "Use device location" or search for a location manually to change it.
+<h2 class="ww-ld-h2">Data sources</h2>
+<table class="ww-ld-table">
+<thead><tr><th>Panel</th><th>Source</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Date</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl">Browser calendar (Intl)</a></td><td>Gregorian &amp; Hijri; Hijri may differ ±1 day from the official announcement</td></tr>
+<tr><td>Weather</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td><td>About 1 km resolution (village level)</td></tr>
+</tbody>
+</table>
+<p class="ww-ld-note">Data refreshes every time the page opens. Weather uses your device's location automatically; when unavailable, it falls back to Surabaya.</p>
+</div>
