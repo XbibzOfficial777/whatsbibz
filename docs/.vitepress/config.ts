@@ -332,6 +332,14 @@ export default defineConfig({
   markdown: {
     lineNumbers: true,
     theme: { light: 'github-light', dark: 'github-dark' },
+    config(md) {
+      // Wrap every markdown table in a horizontal scroll container so wide
+      // tables never squeeze their columns on small screens (applies to all locales).
+      const renderOpen = md.renderer.rules.table_open ?? ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+      const renderClose = md.renderer.rules.table_close ?? ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+      md.renderer.rules.table_open = (tokens, idx, options, env, self) => `<div class="ww-table-scroll">${renderOpen(tokens, idx, options, env, self)}`
+      md.renderer.rules.table_close = (tokens, idx, options, env, self) => `${renderClose(tokens, idx, options, env, self)}</div>`
+    },
   },
   themeConfig: themeId,
 })

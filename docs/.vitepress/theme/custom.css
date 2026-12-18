@@ -117,6 +117,11 @@ html[lang^='zh'] .vp-doc h1,
 html[lang^='zh'] .vp-doc h2,
 html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
 
+/* Hardening: decorative bleeds (hero blur blob etc.) must never create page-level
+   horizontal scroll at any breakpoint. `clip` (not `hidden`) keeps sticky intact. */
+html, body { overflow-x: clip; }
+.VPHero { overflow: clip; }
+
 /* --- Chrome: navbar, title, footer --- */
 .VPNavBar { backdrop-filter: saturate(120%) blur(12px); }
 .VPNavBarTitle .title { font-weight: 510; letter-spacing: 0; }
@@ -184,10 +189,29 @@ html[lang^='zh'] .vp-doc h3 { letter-spacing: 0; }
 .vp-doc .custom-block { border-radius: 8px; color: #F7F8F8; }
 .vp-doc .custom-block p { font-size: 14px; line-height: 21px; }
 .vp-doc blockquote { border-left: 1px solid rgba(255, 255, 255, 0.08); padding-left: 16px; color: #8A8F98; }
-.vp-doc table { display: table; width: 100%; border-collapse: collapse; font-size: 14px; line-height: 21px; }
-.vp-doc th { padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: start; color: #8A8F98; font-size: 13px; font-weight: 510; line-height: 19.5px; }
+/* Tables — Linear grid card inside a horizontal scroll container (columns never squeeze) */
+.ww-table-scroll {
+  margin: 20px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  background: #0F1011;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.ww-table-scroll::-webkit-scrollbar { height: 6px; }
+.ww-table-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }
+.ww-table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+.ww-table-scroll::-webkit-scrollbar-track { background: transparent; }
+.vp-doc .ww-table-scroll table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 14px; line-height: 21px; }
+.vp-doc .ww-table-scroll th, .vp-doc .ww-table-scroll td { min-width: 104px; }
+.vp-doc .ww-table-scroll th:last-child, .vp-doc .ww-table-scroll td:last-child { min-width: 200px; }
+.vp-doc th { padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: start; color: #8A8F98; font-size: 13px; font-weight: 510; line-height: 19.5px; white-space: nowrap; }
 .vp-doc td { padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.vp-doc tr:last-child td { border-bottom: 0; }
 .vp-doc tr:nth-child(2n) { background: rgba(255, 255, 255, 0.015); }
+.vp-doc td code, .vp-doc th code { overflow-wrap: anywhere; }
 .vp-doc hr { border-color: rgba(255, 255, 255, 0.05); }
 .vp-doc .header-anchor { color: #62666D; }
 
